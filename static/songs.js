@@ -18,13 +18,21 @@ function notes(value) {
   return [...new Set(pitches)];
 }
 
-// A thumb marker starts a five-white-key position lasting until the next marker.
-// Keys run from thumb to pinky, in opposite directions for the two hands.
-function placement(thumb, hand) {
+// Use a thumb marker for five consecutive white keys, or specify the five
+// pitches from thumb to pinky for black keys and wider reaches.
+function placement(thumb, hand, pitches) {
+  const direction = hand === "right" ? 1 : -1;
+  if (pitches !== undefined) {
+    if (!Array.isArray(pitches) || pitches.length !== 5 ||
+        !pitches.every((p, i) => Number.isInteger(p) && p >= 0 && p <= 127 &&
+          (i === 0 || direction * (p - pitches[i - 1]) > 0))) {
+      throw Error("Give five " + hand + "-hand MIDI pitches in order from thumb to pinky.");
+    }
+    return pitches;
+  }
   const white = [0, 2, 4, 5, 7, 9, 11];
   if (!Number.isInteger(thumb) || !white.includes(thumb % 12) || thumb < 0 || thumb > 127) return;
   const keys = [thumb];
-  const direction = hand === "right" ? 1 : -1;
   for (let pitch = thumb + direction; keys.length < 5; pitch += direction) {
     if (pitch < 0 || pitch > 127) return;
     if (white.includes(pitch % 12)) keys.push(pitch);
@@ -42,8 +50,8 @@ export function jsonSteps(data) {
     if (!right.length && !left.length) throw Error("No notes in step " + (index + 1) + ".");
     const result = {right, left};
     for (const hand of ["right", "left"]) {
-      const thumb = step[hand + "Thumb"];
-      if (thumb !== undefined) positions[hand] = placement(thumb, hand);
+      const thumb = step[hand + "Thumb"], keys = step[hand + "Keys"];
+      if (thumb !== undefined || keys !== undefined) positions[hand] = placement(thumb, hand, keys);
       if (result[hand].length && result[hand].every(p => positions[hand]?.includes(p))) {
         result[hand + "Keys"] = positions[hand];
       }

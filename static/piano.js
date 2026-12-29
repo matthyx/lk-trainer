@@ -91,12 +91,10 @@ function drawGuides(practice) {
   guides.hidden = !guided;
   if (!guided) return;
   const {pending, steps, index} = practice;
-  const movement = note => {
-    const previous = steps[index - 1]?.find(n => n.hand === note.hand)?.keys;
-    if (!previous || !note.keys || previous[0] === note.keys[0]) return "";
-    return previous[0] < note.keys[0] ? "→ " : "← ";
-  };
-  if (steps[index] !== lastStep && pending.some(movement)) showHands();
+  const previousKeys = note => steps[index - 1]?.find(n => n.hand === note.hand)?.keys;
+  // The hand can change shape for a black key without moving the thumb.
+  const changed = note => note.keys && previousKeys(note)?.some((p, i) => p !== note.keys[i]);
+  if (steps[index] !== lastStep && pending.some(changed)) showHands();
   lastStep = steps[index];
   document.querySelector("#reveal").hidden = !hideHands || !pending.length;
   for (const button of guides.querySelectorAll(".guide")) {
@@ -108,7 +106,10 @@ function drawGuides(practice) {
     const active = notes.map(n => n.keys.indexOf(n.pitch));
     button.querySelectorAll(".tip").forEach((tip, i) => tip.classList.toggle("using", active.includes(i)));
     const cue = active.map(i => fingerNames[i]).join(" + ");
-    const caption = movement(note) + cue + (names === "none" || active.length > 1 ? "" : " on " + label(note.pitch));
+    const previous = previousKeys(note);
+    const shift = previous ? note.keys[0] - previous[0] : 0;
+    const arrow = shift > 0 ? "→ " : shift < 0 ? "← " : "";
+    const caption = arrow + cue + (names === "none" || active.length > 1 ? "" : " on " + label(note.pitch));
     button.querySelector("span").textContent = caption;
     button.setAttribute("aria-label", hand + " hand, " + caption + ". Tap to hide hands.");
   }
@@ -150,9 +151,15 @@ export function paint(practice, noteNames, duration = 0) {
     // screens the guides need space between the parts and above the melody.
     const lowBass = steps.some(step => step.some(n => n.hand === "left" && n.pitch < 48))
       && steps.every(step => step.every(n => n.pitch >= 41 && n.pitch <= 67));
+    const highMelody = steps.some(step => step.some(n => n.hand === "right" && n.pitch > 72))
+      && steps.every(step => step.every(n => n.pitch >= 48 && n.pitch <= 76));
     guides.classList.toggle("low-bass", lowBass);
+    guides.classList.toggle("high-melody", highMelody);
     if (lowBass) {
       buildKeys([41, guided && !compact ? 72 : 67]);
+    } else if (highMelody) {
+      const trebleOnly = steps.every(step => step.every(n => n.pitch >= 60));
+      buildKeys([compact && trebleOnly ? 60 : 48, guided && !compact ? 81 : 76]);
     } else if (guided) {
       const left = steps.some(step => step.some(n => n.hand === "left"));
       buildKeys(compact ? [left ? 48 : 55, 69] : [48, 76]);
@@ -174,7 +181,8 @@ export function paint(practice, noteNames, duration = 0) {
       delete key.dataset.finger;
       delete key.dataset.side;
     }
-    if (isBlack(pitch)) key.textContent = target ? label(pitch) : "";
+    // On short black keys the finger marker takes the place of the name.
+    if (isBlack(pitch)) key.textContent = target && !guide?.keys ? label(pitch) : "";
   }
 
   const width = lane.clientWidth, height = lane.clientHeight - 8;

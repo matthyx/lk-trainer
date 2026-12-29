@@ -71,14 +71,17 @@ func TestEmbeddedApp(t *testing.T) {
 func TestBuiltinSongs(t *testing.T) {
 	server := httptest.NewTestServer(t, newHandler(nil))
 	songs := catalog(t, server)
-	if len(songs) != 8 {
-		t.Fatalf("want eight starter songs, got %v", songs)
+	if len(songs) != 9 {
+		t.Fatalf("want nine starter songs, got %v", songs)
 	}
 	for _, s := range songs {
 		if !s.Builtin || s.Title == "" {
 			t.Errorf("bad song entry: %+v", s)
 		}
-		var steps []map[string]int
+		var steps []struct {
+			Right int  `json:"right"`
+			Left  *int `json:"left"`
+		}
 		data := get(t, server, s.URL, 200, "application/json")
 		if err := json.Unmarshal([]byte(data), &steps); err != nil || len(steps) == 0 {
 			t.Errorf("%s: expected a nonempty step array, got %q", s.Title, data)
@@ -86,12 +89,10 @@ func TestBuiltinSongs(t *testing.T) {
 		}
 		hasLeft := false
 		for i, step := range steps {
-			right := step["right"]
-			left, hasBass := step["left"]
-			if right < 36 || right > 96 || (hasBass && (left < 36 || left > 96)) {
+			if step.Right < 36 || step.Right > 96 || (step.Left != nil && (*step.Left < 36 || *step.Left > 96)) {
 				t.Errorf("%s step %d: outside the LK-S450 key range %v", s.Title, i+1, step)
 			}
-			hasLeft = hasLeft || hasBass
+			hasLeft = hasLeft || step.Left != nil
 		}
 		if !hasLeft {
 			t.Errorf("%s has no left-hand practice notes", s.Title)

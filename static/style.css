@@ -208,6 +208,9 @@ main {
   /* With a low bass, D3–F3 and A4–C5 are free for the hand illustrations. */
   .low-bass .guide[data-hand-side=left] { left: 26.5%; width: 15.5%; }
   .low-bass .guide[data-hand-side=right] { left: 84.25%; width: 15.5%; }
+  /* Leave the D4–E5 melody and the C3–G3 bass lanes unobstructed. */
+  .high-melody .guide[data-hand-side=left] { left: 25%; width: 15%; }
+  .high-melody .guide[data-hand-side=right] { left: 85%; width: 15%; }
 }
 .guide svg { width: 100%; height: auto; min-height: 0; max-height: 220px; flex-shrink: 1; }
 #guides:has([data-hand-side=left]:not([hidden])) svg { max-width: 16vw; }
@@ -280,6 +283,7 @@ main {
 .key[data-side=left]::after { background: #ffe2ee; border-color: #da7fa6; }
 .key:is(.left-hand,.right)[data-finger]::after { background: var(--sun); border-color: var(--ink); }
 #keys:has([data-finger]) .key.black { height: 42%; }
+.key.black[data-finger]::before, .key.black:not(:empty)::before { display: none; }
 .key::before {
   content: "";
   position: absolute;

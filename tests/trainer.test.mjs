@@ -86,6 +86,41 @@ for (const [title, melody, bass] of [["Petit Papa Noël", 58, 17], ["Happy Birth
   });
 }
 
+test("The Entertainer guides the pickup, the sixth and both hands through the ending", async () => {
+  const file = new URL("../static/songs/The Entertainer (Easy).json", import.meta.url);
+  const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
+  assert.deepEqual(steps.slice(0, 8).map(s => s.right[0]), [62, 63, 64, 72, 64, 72, 64, 72]);
+  assert.deepEqual(steps.slice(0, 8).map(s => s.rightKeys.indexOf(s.right[0]) + 1), [1, 2, 1, 5, 1, 5, 1, 5]);
+  assert.deepEqual(steps.at(-1).right, [72]);
+  assert.deepEqual(steps.at(-1).left, [48]);
+  for (const mode of ["right", "left", "both"]) {
+    const engine = new Practice(new Lights({right: 3, left: 2}), () => {}, () => {});
+    engine.delay = 0;
+    engine.reset(steps, mode);
+    assert.equal(engine.steps.length, mode === "left" ? 12 : 78);
+    for (const notes of engine.steps) {
+      assert.equal(new Set(notes.map(n => n.hand)).size, notes.length);
+      for (const {hand, pitch, keys} of notes) {
+        assert.ok(keys.includes(pitch));
+        if (hand === "left") assert.ok(pitch === 48 || pitch === 55);
+        engine.press(pitch);
+      }
+    }
+    assert.equal(engine.state, "done");
+  }
+});
+
+test("explicit finger positions run from thumb to pinky until the next marker", () => {
+  const steps = jsonSteps([
+    {left: 55, leftKeys: [55, 53, 51, 50, 48]}, {left: 51}, {left: 52, leftThumb: 55},
+  ]);
+  assert.deepEqual(steps[1].leftKeys, [55, 53, 51, 50, 48]);
+  assert.deepEqual(steps[2].leftKeys, [55, 53, 52, 50, 48]);
+  for (const rightKeys of [[60], [60, 60, 62, 64, 65], [60, 62, 64, 65, 128], [67, 65, 64, 62, 60]]) {
+    assert.throws(() => jsonSteps([{right: 60, rightKeys}]), /thumb to pinky/);
+  }
+});
+
 test("thumb positions persist by hand and omit unsupported fingering", () => {
   const steps = jsonSteps([
     {right: [60, 64], rightThumb: 60, left: 48, leftThumb: 55},
