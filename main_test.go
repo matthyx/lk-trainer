@@ -71,8 +71,8 @@ func TestEmbeddedApp(t *testing.T) {
 func TestBuiltinSongs(t *testing.T) {
 	server := httptest.NewTestServer(t, newHandler(nil))
 	songs := catalog(t, server)
-	if len(songs) != 7 {
-		t.Fatalf("want seven starter songs, got %v", songs)
+	if len(songs) != 8 {
+		t.Fatalf("want eight starter songs, got %v", songs)
 	}
 	for _, s := range songs {
 		if !s.Builtin || s.Title == "" {

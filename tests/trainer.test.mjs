@@ -68,21 +68,23 @@ test("Frère Jacques has a playable finger for each note in all three hand modes
   }
 });
 
-test("Petit Papa Noël has white-key fingering for the full refrain and optional bass", async () => {
-  const file = new URL("../static/songs/Petit Papa Noël.json", import.meta.url);
-  const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
-  assert.equal(steps.length, 58);
-  assert.equal(steps.filter(s => s.left.length).length, 17);
-  for (const {right, left, rightKeys, leftKeys} of steps) {
-    assert.equal(right.length, 1);
-    assert.ok(rightKeys.includes(right[0]));
-    if (left.length) {
-      assert.equal(left.length, 1);
-      assert.ok(leftKeys.includes(left[0]));
-      assert.ok(leftKeys[0] < rightKeys[0]);
+for (const [title, melody, bass] of [["Petit Papa Noël", 58, 17], ["Happy Birthday", 25, 9]]) {
+  test(title + " has white-key fingering for the melody and optional bass", async () => {
+    const file = new URL("../static/songs/" + title + ".json", import.meta.url);
+    const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
+    assert.equal(steps.length, melody);
+    assert.equal(steps.filter(s => s.left.length).length, bass);
+    for (const {right, left, rightKeys, leftKeys} of steps) {
+      assert.equal(right.length, 1);
+      assert.ok(rightKeys.includes(right[0]));
+      if (left.length) {
+        assert.equal(left.length, 1);
+        assert.ok(leftKeys.includes(left[0]));
+        assert.ok(leftKeys[0] < rightKeys[0]);
+      }
     }
-  }
-});
+  });
+}
 
 test("thumb positions persist by hand and omit unsupported fingering", () => {
   const steps = jsonSteps([

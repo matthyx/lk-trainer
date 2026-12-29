@@ -149,11 +149,10 @@ export function paint(practice, noteNames, duration = 0) {
     // Fit a lower bass part without scrolling between the hands. On wide
     // screens the guides need space between the parts and above the melody.
     const lowBass = steps.some(step => step.some(n => n.hand === "left" && n.pitch < 48))
-      && steps.every(step => step.every(n => n.pitch >= 41 && n.pitch <= 65));
+      && steps.every(step => step.every(n => n.pitch >= 41 && n.pitch <= 67));
     guides.classList.toggle("low-bass", lowBass);
     if (lowBass) {
-      const guideEnd = compact ? 67 : 72;
-      buildKeys([41, guided ? guideEnd : 65]);
+      buildKeys([41, guided && !compact ? 72 : 67]);
     } else if (guided) {
       const left = steps.some(step => step.some(n => n.hand === "left"));
       buildKeys(compact ? [left ? 48 : 55, 69] : [48, 76]);

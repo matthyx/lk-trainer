@@ -205,9 +205,9 @@ main {
 }
 .guide[data-hand-side=left] { --hand-color: var(--pink); left: 6.5%; width: 16.5%; }
 @media (min-width: 621px) {
-  /* With a low bass, D3–F3 and G4–C5 are free for the hand illustrations. */
+  /* With a low bass, D3–F3 and A4–C5 are free for the hand illustrations. */
   .low-bass .guide[data-hand-side=left] { left: 26.5%; width: 15.5%; }
-  .low-bass .guide[data-hand-side=right] { left: 79.5%; width: 20%; }
+  .low-bass .guide[data-hand-side=right] { left: 84.25%; width: 15.5%; }
 }
 .guide svg { width: 100%; height: auto; min-height: 0; max-height: 220px; flex-shrink: 1; }
 #guides:has([data-hand-side=left]:not([hidden])) svg { max-width: 16vw; }
@@ -216,7 +216,14 @@ main {
 .tip circle { fill: white; stroke: var(--ink); stroke-width: 2.5; }
 .tip.using circle { fill: var(--sun); r: 20px; stroke-width: 4; }
 .tip text { stroke: none; fill: var(--ink); font: 600 24px Fredoka; text-anchor: middle; }
-.guide span { background: var(--hand-color); border-radius: 20px; padding: 3px 11px; font-size: clamp(14px, 1.5vw, 21px); }
+.guide span {
+  background: var(--hand-color);
+  border-radius: 20px;
+  padding: 3px clamp(4px, 1vw, 11px);
+  font-size: clamp(14px, 1.5vw, 21px);
+  white-space: normal;
+  text-wrap: balance;
+}
 #keys { position: relative; touch-action: none; }
 .key {
   position: absolute;
