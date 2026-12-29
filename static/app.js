@@ -1,8 +1,9 @@
 import {listSongs, loadSong} from "./songs.js";
 import {midiSteps} from "./midi-parser.js";
 import {Practice, Lights} from "./practice.js";
-import {paint, feedback, setupPiano} from "./piano.js";
+import {paint, feedback, setupPiano, showHands} from "./piano.js";
 import {setupHardware} from "./hardware.js";
+import {createScreenLock} from "./wake-lock.js";
 
 const $ = selector => document.querySelector(selector);
 const all = selector => document.querySelectorAll(selector);
@@ -24,15 +25,37 @@ let sound = settings?.sound !== false;
 const lights = new Lights(channels);
 lights.guideSound = settings?.guideSound === true;
 const practice = new Practice(lights, render, feedback);
+const fingers = $("#fingers");
+fingers.setAttribute("aria-pressed", settings?.fingers === true);
+fingers.onclick = () => {
+  fingers.setAttribute("aria-pressed", fingers.getAttribute("aria-pressed") !== "true");
+  showHands();
+  paint(practice, names);
+  save();
+};
 if (settings?.level === "advanced") practice.setLevel("advanced");
 const delay = $("#delay");
 delay.value = settings?.delay ?? 200;
 practice.delay = Number(delay.value);
+const keepAwake = $("#keep-awake");
+keepAwake.checked = settings?.keepAwake !== false;
+keepAwake.disabled = !navigator.wakeLock;
+const screenLock = createScreenLock(navigator.wakeLock, status => $("#wake-status").textContent = status);
+
+function updateScreenLock() {
+  screenLock(keepAwake.checked && practice.state === "playing" && !document.hidden);
+}
+
+keepAwake.onchange = () => {
+  updateScreenLock();
+  save();
+};
 
 function save() {
   try {
     localStorage.setItem("lk-trainer", JSON.stringify({
       channels, names, sound, guideSound: lights.guideSound, delay: practice.delay, level: practice.level,
+      keepAwake: keepAwake.checked, fingers: fingers.getAttribute("aria-pressed") === "true",
     }));
   } catch { notify("Settings will last until this tab closes."); }
 }
@@ -49,6 +72,7 @@ function render(duration) {
   const {index, steps, state} = practice;
   const total = steps.length;
   const playing = state === "playing";
+  updateScreenLock();
   start.disabled = !total;
   start.querySelector("span").textContent = {ready: "Start", playing: "Pause", paused: "Resume", done: "Replay"}[state];
   start.querySelector("use").setAttribute("href", playing ? "#pause" : "#play");
@@ -78,6 +102,9 @@ function reset(hand = mode) {
     button.disabled = side !== "both" && !available(side);
     button.setAttribute("aria-pressed", side === mode);
   }
+  fingers.hidden = !song.steps.some(step =>
+    (mode !== "left" && step.rightKeys) || (mode !== "right" && step.leftKeys));
+  showHands();
   practice.reset(song.steps, mode);
 }
 
@@ -301,7 +328,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && practice.state === "playing") practice.pause();
 });
 window.addEventListener("pagehide", () => practice.pause());
-window.addEventListener("beforeunload", () => practice.stop());
+window.addEventListener("beforeunload", () => practice.pause());
 
 listSongs().then(entries => {
   if (!loadID) return selectSong(entries.find(entry => entry.builtin && entry.title === "Frère Jacques") ?? entries[0]);

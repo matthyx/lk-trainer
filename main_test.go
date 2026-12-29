@@ -50,6 +50,7 @@ func TestEmbeddedApp(t *testing.T) {
 		"/midi-parser.js":      "text/javascript",
 		"/practice.js":         "text/javascript",
 		"/hardware.js":         "text/javascript",
+		"/wake-lock.js":        "text/javascript",
 		"/piano.js":            "text/javascript",
 		"/star.svg":            "image/svg+xml",
 		"/planet.svg":          "image/svg+xml",
@@ -70,8 +71,8 @@ func TestEmbeddedApp(t *testing.T) {
 func TestBuiltinSongs(t *testing.T) {
 	server := httptest.NewTestServer(t, newHandler(nil))
 	songs := catalog(t, server)
-	if len(songs) != 6 {
-		t.Fatalf("want six starter songs, got %v", songs)
+	if len(songs) != 7 {
+		t.Fatalf("want seven starter songs, got %v", songs)
 	}
 	for _, s := range songs {
 		if !s.Builtin || s.Title == "" {

@@ -5,8 +5,10 @@ const octave = pitch => Math.floor(pitch / 12) - 1;
 const keys = document.querySelector("#keys");
 const lane = document.querySelector("#notes");
 const effects = document.querySelector("#effects");
+const guides = document.querySelector("#guides");
+const fingers = document.querySelector("#fingers");
 const positions = new Map();
-let names, keyboardRange, compact;
+let names, keyboardRange, compact, guided;
 
 function label(pitch) {
   if (names === "none") return "";
@@ -59,6 +61,59 @@ function svg(tag, attributes) {
   return node;
 }
 
+const fingerNames = ["Thumb", "Index", "Middle", "Ring", "Pinky"];
+const tips = [[21,104], [74,36], [116,21], [157,44], [194,84]];
+let hideHands = false;
+let lastStep;
+
+export function showHands() {
+  hideHands = false;
+}
+
+function makeGuide(hand, refresh) {
+  const button = document.querySelector("#hand-guide").content.firstElementChild.cloneNode(true);
+  button.dataset.handSide = hand;
+  for (const [i, [x, y]] of tips.entries()) {
+    const tip = svg("g", {class: "tip", transform: "translate(" + (hand === "left" ? 226 - x : x) + " " + y + ")"});
+    const number = svg("text", {y: 8});
+    number.textContent = i + 1;
+    tip.append(svg("circle", {r: 17}), number);
+    button.querySelector("svg").append(tip);
+  }
+  button.onclick = () => {
+    hideHands = true;
+    refresh();
+  };
+  guides.append(button);
+}
+
+function drawGuides(practice) {
+  guides.hidden = !guided;
+  if (!guided) return;
+  const {pending, steps, index} = practice;
+  const movement = note => {
+    const previous = steps[index - 1]?.find(n => n.hand === note.hand)?.keys;
+    if (!previous || !note.keys || previous[0] === note.keys[0]) return "";
+    return previous[0] < note.keys[0] ? "→ " : "← ";
+  };
+  if (steps[index] !== lastStep && pending.some(movement)) showHands();
+  lastStep = steps[index];
+  document.querySelector("#reveal").hidden = !hideHands || !pending.length;
+  for (const button of guides.querySelectorAll(".guide")) {
+    const hand = button.dataset.handSide;
+    const notes = pending.filter(n => n.hand === hand && n.keys);
+    button.hidden = hideHands || !notes.length;
+    if (button.hidden) continue;
+    const note = notes[0];
+    const active = notes.map(n => n.keys.indexOf(n.pitch));
+    button.querySelectorAll(".tip").forEach((tip, i) => tip.classList.toggle("using", active.includes(i)));
+    const cue = active.map(i => fingerNames[i]).join(" + ");
+    const caption = movement(note) + cue + (names === "none" || active.length > 1 ? "" : " on " + label(note.pitch));
+    button.querySelector("span").textContent = caption;
+    button.setAttribute("aria-label", hand + " hand, " + caption + ". Tap to hide hands.");
+  }
+}
+
 function drawNote(group, note, x, bottom, width, height, target) {
   const left = note.hand === "left";
   const fill = left ? "#ffaccb" : "#71f0cc";
@@ -79,25 +134,47 @@ function drawNote(group, note, x, bottom, width, height, target) {
     "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Fredoka",
     "font-weight": 600, "font-size": Math.min(28, height * .48, width * (names === "sol" ? .42 : .59)),
   });
-  text.textContent = label(note.pitch);
+  text.textContent = guided && target && note.keys ? note.keys.indexOf(note.pitch) + 1 : label(note.pitch);
   group.append(text);
 }
 
 export function paint(practice, noteNames, duration = 0) {
   const {pending, index, steps} = practice;
   const narrow = lane.clientWidth < 570;
-  if (names !== noteNames || compact !== narrow || (index === 0 && practice.state === "ready")) {
+  const enabled = !fingers.hidden && fingers.getAttribute("aria-pressed") === "true";
+  if (names !== noteNames || compact !== narrow || enabled !== guided || (index === 0 && practice.state === "ready")) {
     compact = narrow;
     names = noteNames;
-    buildKeys(compact ? [55, 69] : [48, 72]);
+    guided = enabled;
+    // Fit a lower bass part without scrolling between the hands. On wide
+    // screens the guides need space between the parts and above the melody.
+    const lowBass = steps.some(step => step.some(n => n.hand === "left" && n.pitch < 48))
+      && steps.every(step => step.every(n => n.pitch >= 41 && n.pitch <= 65));
+    guides.classList.toggle("low-bass", lowBass);
+    if (lowBass) {
+      const guideEnd = compact ? 67 : 72;
+      buildKeys([41, guided ? guideEnd : 65]);
+    } else if (guided) {
+      const left = steps.some(step => step.some(n => n.hand === "left"));
+      buildKeys(compact ? [left ? 48 : 55, 69] : [48, 76]);
+    } else buildKeys(compact ? [55, 69] : [48, 72]);
   }
   const range = rangeFor(pending);
   if (range !== keyboardRange) buildKeys(range);
+  drawGuides(practice);
 
   for (const [pitch, {key}] of positions) {
     const target = practice.timer === null && pending.find(note => note.pitch === pitch);
     key.classList.toggle("right", target?.hand === "right");
     key.classList.toggle("left-hand", target?.hand === "left");
+    const guide = guided && !hideHands && (target || pending.find(n => n.keys?.includes(pitch)));
+    if (guide?.keys) {
+      key.dataset.finger = guide.keys.indexOf(pitch) + 1;
+      key.dataset.side = guide.hand;
+    } else {
+      delete key.dataset.finger;
+      delete key.dataset.side;
+    }
     if (isBlack(pitch)) key.textContent = target ? label(pitch) : "";
   }
 
@@ -129,10 +206,12 @@ export function paint(practice, noteNames, duration = 0) {
       {duration, easing: "ease-out"});
   }
   document.querySelector("#hint").textContent = pending.length
-    ? "Play " + pending.map(n => letters[n.pitch % 12] + octave(n.pitch)).join(" and ") : "";
+    ? "Play " + pending.map(n => letters[n.pitch % 12] + octave(n.pitch) +
+      (guided && n.keys ? ", " + n.hand + " " + fingerNames[n.keys.indexOf(n.pitch)] : "")).join(" and ") : "";
 }
 
 export function feedback(pitch, correct) {
+  if (!correct) showHands();
   const position = positions.get(pitch);
   if (!position) {
     // An off-screen miss must not move the learner's target.
@@ -186,6 +265,12 @@ function sound(pitch) {
 }
 
 export function setupPiano(press, refresh) {
+  makeGuide("left", refresh);
+  makeGuide("right", refresh);
+  document.querySelector("#reveal").onclick = () => {
+    showHands();
+    refresh();
+  };
   function play(event) {
     const key = event.target.closest(".key");
     if (!key) return;

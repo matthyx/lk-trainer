@@ -77,7 +77,7 @@ export class Practice {
     this.stop();
     this.steps = steps.map(step => ["right", "left"]
       .filter(hand => mode === "both" || hand === mode)
-      .flatMap(hand => step[hand].map(pitch => ({hand, pitch})))
+      .flatMap(hand => step[hand].map(pitch => ({hand, pitch, keys: step[hand + "Keys"]})))
     ).filter(notes => notes.length);
     this.index = 0;
     this.missed = false;
@@ -127,6 +127,7 @@ export class Practice {
       this.missed = true;
       this.updateLights();
       this.feedback(pitch, false);
+      this.render();
       return;
     }
 

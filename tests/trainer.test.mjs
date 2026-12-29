@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {setTimeout as wait} from "node:timers/promises";
 import {parseMidi, midiSteps} from "../static/midi-parser.js";
 import {jsonSteps} from "../static/songs.js";
 import {Practice, Lights} from "../static/practice.js";
+import {createScreenLock} from "../static/wake-lock.js";
 
 // Synthetic events at 480 ticks per beat. Every track ends with the standard meta event.
 function smf(format, ...tracks) {
@@ -42,6 +44,56 @@ test("split a single channel for chords spanning C4, keep a solo melody together
     jsonSteps([{left: 48, right: 60}]));
   assert.deepEqual(midiSteps(parseMidi(smf(0, [0, 144, 48, 70, 90, 60, 90]))),
     jsonSteps([48, 60]));
+});
+
+test("Frère Jacques has a playable finger for each note in all three hand modes", async () => {
+  const file = new URL("../static/songs/Frère Jacques.json", import.meta.url);
+  const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
+  const melody = [1,2,3,1, 1,2,3,1, 3,4,5, 3,4,5, 4,5,4,3,2,1, 4,5,4,3,2,4, 4,1,4, 4,1,4];
+  const bass = [5,5,5,5,1,5,1,5,5,5];
+  for (const mode of ["right", "left", "both"]) {
+    const engine = new Practice(new Lights({right: 3, left: 2}), () => {}, () => {});
+    engine.delay = 0;
+    engine.reset(steps, mode);
+    const fingers = {right: [], left: []};
+    for (const notes of engine.steps) {
+      for (const {hand, pitch, keys} of notes) {
+        fingers[hand].push(keys.indexOf(pitch) + 1);
+        engine.press(pitch);
+      }
+    }
+    assert.equal(engine.state, "done");
+    assert.deepEqual(fingers.right, mode === "left" ? [] : melody);
+    assert.deepEqual(fingers.left, mode === "right" ? [] : bass);
+  }
+});
+
+test("Petit Papa Noël has white-key fingering for the full refrain and optional bass", async () => {
+  const file = new URL("../static/songs/Petit Papa Noël.json", import.meta.url);
+  const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
+  assert.equal(steps.length, 58);
+  assert.equal(steps.filter(s => s.left.length).length, 17);
+  for (const {right, left, rightKeys, leftKeys} of steps) {
+    assert.equal(right.length, 1);
+    assert.ok(rightKeys.includes(right[0]));
+    if (left.length) {
+      assert.equal(left.length, 1);
+      assert.ok(leftKeys.includes(left[0]));
+      assert.ok(leftKeys[0] < rightKeys[0]);
+    }
+  }
+});
+
+test("thumb positions persist by hand and omit unsupported fingering", () => {
+  const steps = jsonSteps([
+    {right: [60, 64], rightThumb: 60, left: 48, leftThumb: 55},
+    {right: 69, left: 55}, {right: 69, rightThumb: 62}, {right: 60, rightThumb: 61},
+  ]);
+  assert.deepEqual(steps[0].rightKeys, [60, 62, 64, 65, 67]);
+  assert.deepEqual(steps[1].leftKeys, [55, 53, 52, 50, 48]);
+  assert.equal(steps[1].rightKeys, undefined);
+  assert.deepEqual(steps[2].rightKeys, [62, 64, 65, 67, 69]);
+  assert.equal(steps[3].rightKeys, undefined);
 });
 
 test("reject malformed files, empty steps and invalid pitches", () => {
@@ -213,4 +265,63 @@ test("silent guides are the default, one mute per channel until cleanup", () => 
   assert.deepEqual(sent, [[0x98, 60, 100], [0x98, 48, 100]]);
   lights.panic();
   assert.equal(sent.some(m => (m[0] & 0xf0) === 0xb0 && m[1] === 11), false);
+});
+
+class ScreenLock extends EventTarget {
+  released = false;
+  async release() {
+    this.released = true;
+    this.dispatchEvent(new Event("release"));
+  }
+}
+
+test("hold one screen lock across notes, release on pause and reacquire on resume", async () => {
+  const requests = [], locks = [], statuses = [];
+  const update = createScreenLock({request(type) {
+    requests.push(type);
+    const lock = new ScreenLock();
+    locks.push(lock);
+    return lock;
+  }}, status => statuses.push(status));
+  await update(false);
+  assert.deepEqual(requests, []);
+  await Promise.all([update(true), update(true)]);
+  await update(true);
+  assert.deepEqual(requests, ["screen"]);
+  assert.equal(locks[0].released, false);
+  await update(false);
+  assert.equal(locks[0].released, true);
+  await update(true);
+  await locks[1].release(); // System revocation.
+  assert.deepEqual(statuses, ["Active", "", "Active", "Unavailable"]);
+});
+
+test("a late screen lock cannot outlive its song or overwrite a new lock", async () => {
+  const old = new ScreenLock(), current = new ScreenLock();
+  let resolveFirst;
+  const first = new Promise(resolve => resolveFirst = resolve);
+  const requests = [first, current];
+  const statuses = [];
+  const update = createScreenLock({request: () => requests.shift()}, status => statuses.push(status));
+  const pending = update(true);
+  await update(false);
+  await update(true);
+  resolveFirst(old);
+  await pending;
+  assert.equal(old.released, true);
+  assert.equal(current.released, false);
+  assert.deepEqual(statuses, ["", "Active"]);
+  await update(false);
+  assert.equal(current.released, true);
+});
+
+test("unsupported or denied screen locks allow practice without retrying every note", async () => {
+  for (const api of [undefined, {request: async () => { throw new Error("Denied"); }}]) {
+    const statuses = [];
+    const update = createScreenLock(api, status => statuses.push(status));
+    await update(true);
+    await update(true);
+    assert.deepEqual(statuses, ["Unavailable"]);
+    await update(false);
+  }
 });

@@ -66,6 +66,9 @@
       <button class="import soft" aria-label="Import MIDI"><svg><use href="#upload"/></svg><span>Import MIDI</span></button>
       <input type="file" id="file" accept=".mid,.midi,.json" hidden>
       <button id="parts" class="soft" hidden>Tracks</button>
+      <button id="fingers" class="soft" aria-label="Finger guide" aria-pressed="false" title="Finger guide" hidden>
+        <svg><use href="#hand"/></svg><span>Finger guide</span>
+      </button>
       <div id="hands" role="group" aria-label="Practice hands">
         <button data-hand="left" aria-label="Left hand" aria-pressed="false">
           <svg class="left"><use href="#hand"/></svg>Left
@@ -100,6 +103,9 @@
           <path fill="#8b8ce5" opacity=".29" d="M0 10q41 0 53 36 48-8 62 30 55-16 84 26 60-10 91 23H0Zm1200 2q-51-5-76 44-39-8-58 27-43-15-74 17-57-10-87 25h295Z"/>
           <path fill="#a5a6fa" opacity=".35" d="M0 54q58-18 83 37 40-12 68 20 41-13 70 14H0Zm1200 10q-47-16-67 23-26-10-53 20-40-7-68 18h188Z"/>
         </svg>
+        <div id="guides" hidden>
+          <button id="reveal" hidden>Show hand</button>
+        </div>
         <svg id="notes" aria-hidden="true"></svg>
       </div>
       <div id="keys" role="group" aria-label="Play the highlighted keys"></div>
@@ -130,6 +136,10 @@
           <p id="level-help" aria-live="polite"></p>
           <label for="delay">Pause between steps <output for="delay"></output></label>
           <input type="range" id="delay" min="0" max="1500" step="50" value="200">
+          <div class="wake">
+            <label><input type="checkbox" id="keep-awake" aria-describedby="wake-status" checked>Keep screen on</label>
+            <span id="wake-status" role="status"></span>
+          </div>
         </div>
       </div>
       <button id="sound" class="soft square" title="Touch piano sound" aria-label="Touch piano sound" aria-pressed="true">
@@ -137,6 +147,18 @@
       </button>
     </div>
   </main>
+
+  <template id="hand-guide">
+    <button class="guide" title="Hide hand until a mistake or a position change">
+      <svg viewBox="-3 -3 232 190" aria-hidden="true">
+        <g class="glove">
+          <path d="M89 171 Q75 157 55 145 L14 117 Q1 108 10 94 Q18 81 33 90 L65 108 Q70 111 68 99 L58 42 Q55 24 71 21 Q87 19 90 37 L98 84 L100 23 Q101 6 116 6 Q132 6 132 24 L131 80 L142 40 Q147 24 162 29 Q176 33 172 50 L162 92 L181 73 Q193 59 205 70 Q216 79 206 95 L189 129 Q179 152 158 171 Q125 189 89 171Z"/>
+          <path d="M88 163 Q119 179 158 162" fill="none" stroke="var(--hand-color)" stroke-width="13"/>
+        </g>
+      </svg>
+      <span></span>
+    </button>
+  </template>
 
   <dialog id="library">
     <div class="heading"><h2>Choose a song</h2><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>

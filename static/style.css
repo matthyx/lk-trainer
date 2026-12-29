@@ -149,6 +149,7 @@ main {
 .pair svg + svg { margin-left: -4px; }
 #labels { gap: 7px; padding-inline: 14px; }
 #labels .chevron { margin-left: -3px; }
+#fingers[aria-pressed=true] { background: var(--sun); border-color: var(--ink); box-shadow: 0 2px var(--ink); }
 
 /* All positions in the sky and keyboard share the same white-key grid. */
 .piano {
@@ -188,6 +189,34 @@ main {
 .planet { width: 12.5%; height: 42%; right: 7.5%; top: 16%; animation-delay: -3s; }
 @keyframes float { 50% { transform: translateY(-7px) rotate(3deg); } }
 #notes { stroke: none; }
+#guides { position: absolute; inset: 3% 0 9%; pointer-events: none; }
+#reveal { pointer-events: auto; position: absolute; right: 2%; top: 10%; background: var(--violet); padding: 0 12px; }
+.sky:has(#guides:not([hidden])) :is(.planet, .cat) { display: none; }
+.guide {
+  --hand-color: var(--mint);
+  position: absolute;
+  left: 77%;
+  width: 22%;
+  height: 100%;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: auto;
+  color: var(--ink);
+}
+.guide[data-hand-side=left] { --hand-color: var(--pink); left: 6.5%; width: 16.5%; }
+@media (min-width: 621px) {
+  /* With a low bass, D3–F3 and G4–C5 are free for the hand illustrations. */
+  .low-bass .guide[data-hand-side=left] { left: 26.5%; width: 15.5%; }
+  .low-bass .guide[data-hand-side=right] { left: 79.5%; width: 20%; }
+}
+.guide svg { width: 100%; height: auto; min-height: 0; max-height: 220px; flex-shrink: 1; }
+#guides:has([data-hand-side=left]:not([hidden])) svg { max-width: 16vw; }
+.guide .glove { fill: var(--violet); stroke: white; stroke-width: 3.5; }
+.guide[data-hand-side=left] .glove { transform: translateX(226px) scaleX(-1); }
+.tip circle { fill: white; stroke: var(--ink); stroke-width: 2.5; }
+.tip.using circle { fill: var(--sun); r: 20px; stroke-width: 4; }
+.tip text { stroke: none; fill: var(--ink); font: 600 24px Fredoka; text-anchor: middle; }
+.guide span { background: var(--hand-color); border-radius: 20px; padding: 3px 11px; font-size: clamp(14px, 1.5vw, 21px); }
 #keys { position: relative; touch-action: none; }
 .key {
   position: absolute;
@@ -226,6 +255,24 @@ main {
   box-shadow: inset 0 -9px #32c9a9, inset 0 0 0 3px #abffe1;
 }
 .key.left-hand { background: var(--pink); box-shadow: inset 0 -9px #eb789e, inset 0 0 0 3px #ffd8ef; }
+.key[data-finger]::after {
+  content: attr(data-finger);
+  position: absolute;
+  top: 52%;
+  transform: translateY(-50%);
+  width: clamp(17px, 2.1vw, 29px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: #d3fff2;
+  border: 1px solid #67bbaf;
+  border-radius: 50%;
+  font-size: clamp(14px, 1.6vw, 21px);
+}
+.key[data-side=left]::after { background: #ffe2ee; border-color: #da7fa6; }
+.key:is(.left-hand,.right)[data-finger]::after { background: var(--sun); border-color: var(--ink); }
+#keys:has([data-finger]) .key.black { height: 42%; }
 .key::before {
   content: "";
   position: absolute;
@@ -284,6 +331,9 @@ main {
 #timing p { margin: 8px auto 16px; }
 #timing label { display: flex; gap: 5px; justify-content: space-between; }
 #delay { width: 100%; height: 30px; }
+.wake { display: flex; align-items: center; justify-content: space-between; gap: 5px; border-top: 2px solid #eae5dc; }
+#timing .wake label { align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+#wake-status { font-size: 14px; color: #6740b0; }
 dialog { width: min(92vw, 510px); max-height: 90dvh; color: inherit; padding: 28px; }
 dialog::backdrop { background: #1d1c42a3; }
 .heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
@@ -302,7 +352,7 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
 .channels { display: flex; gap: 20px; }
 .channels label { flex: 1; }
 .guide-sound { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-#guide-sound { width: 23px; height: 23px; margin: 0; flex: none; }
+#guide-sound, #keep-awake { width: 23px; height: 23px; margin: 0; flex: none; }
 #song-list button { width: 100%; text-align: left; padding: 10px 14px; min-height: 52px; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }
 #library p { margin-top: 12px; }
 #finish { text-align: center; }
@@ -318,6 +368,9 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
   .key:hover { filter: brightness(.97); }
 }
 
+@media (min-width: 1181px) and (max-width: 1450px) {
+  .toolbar:has(#fingers:not([hidden])) .import span { display: none; }
+}
 @media (max-width: 1180px) {
   :root { font-size: 16px; --control: 46px; }
   .wrap { width: 94%; }
@@ -327,6 +380,8 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
   .soft, #labels { padding-inline: 12px; gap: 7px; }
   .square { padding: 0; }
   #hands button { padding-inline: 10px; }
+  #fingers svg { display: none; }
+  .toolbar:has(#fingers:not([hidden])) .import span { display: none; }
   #restart { width: 54px; height: 54px; }
   #start { min-width: 148px; }
   .progress { margin: 0 12px; gap: 24px; }
@@ -356,6 +411,7 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
   .progress { margin-inline: 6px; gap: 18px; font-size: 15px; }
   #wait-mode svg:first-child { display: none; }
   #title { font-size: 24px; }
+  #fingers { padding-inline: 9px; font-size: 14px; }
   .key { padding-bottom: 15px; }
 }
 @media (orientation: portrait) {
@@ -392,6 +448,7 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
   .toolbar, .transport { gap: 8px; }
   .toolbar::before { margin-bottom: -8px; }
   #hands button { padding-inline: 9px; }
+  #fingers { white-space: normal; max-width: 63px; line-height: 1.1; }
   #start { min-width: 105px; font-size: 20px; padding-inline: 10px; height: 50px; gap: 7px; }
   #start svg { width: 19px; }
   #restart { width: 45px; height: 47px; border-radius: 15px; }
@@ -434,6 +491,15 @@ select { width: 100%; padding: 10px; border: var(--edge); border-radius: 12px; b
   .key.black { height: 50%; border-width: 2px; border-radius: 0 0 5px 5px; }
   #start { min-width: 95px; font-size: 18px; }
   #restart { width: 40px; }
+  .key[data-finger]::after { top: 46%; }
+  #keys:has([data-finger]) .key.black { height: 36%; }
+}
+@media (max-width: 620px) {
+  #guides { inset: 4px 0 auto; display: flex; justify-content: center; gap: 8px; height: min(40%, 155px); }
+  .sky:has(#guides:not([hidden])) #notes { top: auto; height: 56%; }
+  .guide, .guide[data-hand-side=left] { position: static; width: 46%; }
+  #guides:has([data-hand-side=left]:not([hidden])) svg { max-width: none; }
+  .guide span { font-size: 13px; padding: 2px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
