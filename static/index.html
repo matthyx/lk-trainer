@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf0">
+  <title>LK Trainer · Wait Mode piano</title>
+  <link rel="icon" href="/star.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="plug" viewBox="0 0 24 24">
+      <path d="M13 2v5m6-5v5M9 7h14m-12 0v3a5 5 0 0 0 10 0V7m-5 8v2a4 4 0 0 1-8 0v-3a3 3 0 0 0-6 0v2"/>
+    </symbol>
+    <symbol id="gear" viewBox="0 0 24 24">
+      <path d="m9.5 4 .6-2h3.8l.6 2 2.2 1.2 2-.4 2 3.4-1.4 1.6v2.5l1.4 1.7-2 3.4-2-.5-2.2 1.3-.6 2h-3.8l-.6-2-2.2-1.3-2 .5-2-3.4 1.4-1.7V9.8L3.3 8.2l2-3.4 2 .4z" transform="translate(0 1)"/>
+      <circle cx="12" cy="12" r="3.1"/>
+    </symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-width="3"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24">
+      <path d="M8.8 17.4V5.8l11.6-2.5v11.6M9 9l11-2.4" stroke-width="2.6"/>
+      <g fill="currentColor"><ellipse cx="6" cy="18.2" rx="3.2" ry="2.7"/><ellipse cx="17.5" cy="15.7" rx="3.2" ry="2.7"/></g>
+    </symbol>
+    <symbol id="hand" viewBox="0 0 24 24">
+      <path d="M6.5 13.5V5.4a1.6 1.6 0 0 1 3.2 0v4.4-6.2a1.65 1.65 0 0 1 3.3 0v6.2-5.3a1.65 1.65 0 0 1 3.3 0v6-3.2a1.65 1.65 0 0 1 3.3 0v7.9c0 4.3-2.9 6.8-6.9 6.8-3.3 0-5-1.3-6.5-3.5L2.6 13a1.8 1.8 0 0 1 2.8-2.2z" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M1.5 12q10.5-17 21 0-10.5 17-21 0Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.6 1 0 2L8 21q-2 1-2-1Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="5.5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7.5M3 4v6h6" stroke-width="2.5"/></symbol>
+    <symbol id="wait" viewBox="0 0 24 24">
+      <path d="M5 2h14M5 22h14M6.5 2v4c0 3 4.5 4.5 4.5 6s-4.5 3-4.5 6v4m11-20v4c0 3-4.5 4.5-4.5 6s4.5 3 4.5 6v4"/>
+      <path d="m9 7 3 3.5L15 7zm-.8 13 3.8-4 3.8 4z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 24 24">
+      <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.7q3 3.3 0 6.6M19 5q6 7 0 14"/>
+    </symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m17 10 5 5m0-5-5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="star" viewBox="0 0 36 36">
+      <path d="M15.5 4Q18-.8 20.5 4l3.6 7 7.3 1.1q5.3.8 1.5 4.6l-5.4 5.4 1.2 7.4q.8 5-3.8 2.7L18 28.7l-6.9 3.5q-4.6 2.3-3.8-2.7l1.2-7.4-5.4-5.4q-3.8-3.8 1.5-4.6l7.3-1.1Z"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="wrap top-bar">
+      <h1><img src="/star.svg" alt="">LK Trainer</h1>
+      <button id="connect" class="raised"><svg><use href="#plug"/></svg><span>Connect MIDI</span></button>
+      <button id="setup" aria-label="Hardware Setup" aria-haspopup="dialog">
+        <svg><use href="#gear"/></svg><span>Hardware Setup</span><svg class="chevron"><use href="#down"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <button id="choose-song" aria-haspopup="dialog" title="Choose song">
+        <span class="album"><svg><use href="#music"/></svg></span>
+        <span id="title">Choose a song</span><svg class="chevron"><use href="#down"/></svg>
+      </button>
+      <button class="import soft" aria-label="Import MIDI"><svg><use href="#upload"/></svg><span>Import MIDI</span></button>
+      <input type="file" id="file" accept=".mid,.midi,.json" hidden>
+      <button id="parts" class="soft" hidden>Tracks</button>
+      <div id="hands" role="group" aria-label="Practice hands">
+        <button data-hand="left" aria-label="Left hand" aria-pressed="false">
+          <svg class="left"><use href="#hand"/></svg>Left
+        </button>
+        <button data-hand="right" aria-label="Right hand" aria-pressed="true">
+          <svg><use href="#hand"/></svg>Right
+        </button>
+        <button data-hand="both" aria-label="Both hands" aria-pressed="false">
+          <span class="pair"><svg class="left"><use href="#hand"/></svg><svg><use href="#hand"/></svg></span>Both
+        </button>
+      </div>
+      <div class="popup">
+        <button id="labels" class="soft" aria-expanded="false" aria-label="Note names">
+          <svg><use href="#eye"/></svg><span>ABC</span><svg class="chevron"><use href="#down"/></svg>
+        </button>
+        <div class="menu" id="names" hidden>
+          <strong>Note names</strong>
+          <button data-names="abc">C D E</button>
+          <button data-names="sol">Do Ré Mi</button>
+          <button data-names="none">Hide names</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="piano" aria-label="Wait Mode piano">
+      <div class="sky">
+        <div class="grid"></div>
+        <div class="stars"></div>
+        <img class="cat" src="/cat.svg" alt="">
+        <img class="planet" src="/planet.svg" alt="">
+        <svg class="clouds" viewBox="0 0 1200 125" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#8b8ce5" opacity=".29" d="M0 10q41 0 53 36 48-8 62 30 55-16 84 26 60-10 91 23H0Zm1200 2q-51-5-76 44-39-8-58 27-43-15-74 17-57-10-87 25h295Z"/>
+          <path fill="#a5a6fa" opacity=".35" d="M0 54q58-18 83 37 40-12 68 20 41-13 70 14H0Zm1200 10q-47-16-67 23-26-10-53 20-40-7-68 18h188Z"/>
+        </svg>
+        <svg id="notes" aria-hidden="true"></svg>
+      </div>
+      <div id="keys" role="group" aria-label="Play the highlighted keys"></div>
+      <div id="effects" aria-hidden="true"></div>
+      <span class="sr" id="hint" aria-live="polite"></span>
+    </section>
+
+    <div class="transport">
+      <button id="start" class="raised primary" disabled><svg><use href="#play"/></svg><span>Start</span></button>
+      <button id="restart" class="raised square" title="Restart song" aria-label="Restart song"><svg><use href="#reset"/></svg></button>
+      <div class="progress" role="progressbar" aria-label="Song progress" aria-valuemin="0">
+        <div class="track">
+          <div id="fill"></div>
+          <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+        </div>
+        <span id="count"></span>
+      </div>
+      <div class="popup">
+        <button id="wait-mode" class="soft" aria-expanded="false" aria-controls="timing">
+          <svg><use href="#wait"/></svg><span>Wait Mode<small hidden>Advanced</small></span><svg class="chevron"><use href="#down"/></svg>
+        </button>
+        <div class="menu" id="timing" hidden>
+          <strong id="level-title">Keyboard lights</strong>
+          <div id="levels" role="group" aria-labelledby="level-title" aria-describedby="level-help">
+            <button data-level="beginner" aria-pressed="true">Beginner</button>
+            <button data-level="advanced" aria-pressed="false">Advanced</button>
+          </div>
+          <p id="level-help" aria-live="polite"></p>
+          <label for="delay">Pause between steps <output for="delay"></output></label>
+          <input type="range" id="delay" min="0" max="1500" step="50" value="200">
+        </div>
+      </div>
+      <button id="sound" class="soft square" title="Touch piano sound" aria-label="Touch piano sound" aria-pressed="true">
+        <svg><use href="#speaker"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <dialog id="library">
+    <div class="heading"><h2>Choose a song</h2><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="song-list"></div>
+    <button class="import soft" aria-label="Import MIDI"><svg><use href="#upload"/></svg>Import MIDI</button>
+    <p>Or drop a MIDI or JSON file anywhere on the page.</p>
+  </dialog>
+  <dialog id="tracks">
+    <div class="heading"><h2>MIDI tracks</h2><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p>Choose a hand for each part. Split puts notes below middle C in the left hand.</p>
+    <form id="assign">
+      <div id="track-list"></div>
+      <button class="raised primary">Apply</button>
+    </form>
+  </dialog>
+  <dialog id="hardware">
+    <div class="heading"><h2>Hardware Setup</h2><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <h3>Casio LK-S450</h3>
+    <ol>
+      <li>Connect the keyboard’s <b>USB TO HOST</b> port to this device with a USB data cable.</li>
+      <li>On the keyboard, choose <b>MENU → SETTING → MIDI In Navigate → Listen</b>.</li>
+      <li>Match the navigation channels below to the keyboard. Right defaults to <b>04</b>, left to <b>03</b>.</li>
+    </ol>
+    <div class="channels">
+      <label>Right Hand Nav Channel<select id="right-channel"></select></label>
+      <label>Left Hand Nav Channel<select id="left-channel"></select></label>
+    </div>
+    <label class="guide-sound"><input type="checkbox" id="guide-sound">Play guide notes on the keyboard</label>
+    <p>Leave this off for silent lights. You’ll still hear the keys you play.</p>
+    <h3>Web MIDI</h3>
+    <p id="midi-status" role="status">Use Chrome on localhost or trusted HTTPS. Allow MIDI access when prompted.</p>
+    <button class="raised" id="access"><svg><use href="#plug"/></svg>Connect MIDI</button>
+    <label>MIDI input<select id="input"></select></label>
+    <label>MIDI output<select id="output"></select></label>
+    <button class="soft" id="panic">All notes off</button>
+  </dialog>
+  <dialog id="finish">
+    <img src="/star.svg" alt="">
+    <h2>You did it!</h2>
+    <p></p>
+    <button class="raised primary" id="again"><svg><use href="#play"/></svg>Play Again</button>
+    <button id="another">Choose a song</button>
+  </dialog>
+  <div id="drop" hidden>Drop a song here</div>
+  <div id="notice" role="alert" hidden></div>
+</body>
+</html>

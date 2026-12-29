@@ -1,0 +1,216 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {setTimeout as wait} from "node:timers/promises";
+import {parseMidi, midiSteps} from "../static/midi-parser.js";
+import {jsonSteps} from "../static/songs.js";
+import {Practice, Lights} from "../static/practice.js";
+
+// Synthetic events at 480 ticks per beat. Every track ends with the standard meta event.
+function smf(format, ...tracks) {
+  const bytes = [...Buffer.from("MThd"), 0, 0, 0, 6, 0, format, 0, tracks.length, 1, 224];
+  for (const track of tracks) {
+    bytes.push(...Buffer.from("MTrk"), 0, 0, 0, track.length + 4, ...track, 0, 255, 47, 0);
+  }
+  return Uint8Array.from(bytes).buffer;
+}
+
+test("format 0 handles running status, Note Off, zero velocity and variable-length deltas", () => {
+  const midi = parseMidi(smf(0, [
+    0, 0xc0, 3, 0, 0xd0, 1, 0, 0xf0, 2, 1, 0xf7,
+    0, 0x90, 60, 90, 10, 64, 80, 10, 67, 80,
+    0x81, 0x00, 60, 0, 10, 0x80, 64, 50, 0, 67, 0,
+  ]));
+  assert.deepEqual(midi.parts[0].notes.map(n => n.end), [148, 158, 158]);
+  assert.deepEqual(midiSteps(midi), jsonSteps([[60, 64], 67]));
+});
+
+test("format 1 uses absolute ticks across tracks and lets a learner reassign parts", () => {
+  const midi = parseMidi(smf(1,
+    [0, 0xff, 0x51, 3, 7, 0xa1, 0x20],
+    [0, 0x91, 48, 80, 120, 0x81, 48, 0],
+    [9, 0x90, 72, 90, 41, 69, 90],
+    [0, 0x99, 40, 100],
+  ));
+  assert.deepEqual(midi.parts.map(p => p.hand), ["left", "right", "off"]);
+  assert.deepEqual(midiSteps(midi), jsonSteps([{right: 72, left: 48}, 69]));
+  midi.parts[0].hand = "off";
+  assert.deepEqual(midiSteps(midi), jsonSteps([72, 69]));
+});
+
+test("split a single channel for chords spanning C4, keep a solo melody together", () => {
+  assert.deepEqual(midiSteps(parseMidi(smf(0, [0, 144, 48, 70, 0, 60, 90]))),
+    jsonSteps([{left: 48, right: 60}]));
+  assert.deepEqual(midiSteps(parseMidi(smf(0, [0, 144, 48, 70, 90, 60, 90]))),
+    jsonSteps([48, 60]));
+});
+
+test("reject malformed files, empty steps and invalid pitches", () => {
+  assert.throws(() => parseMidi(smf(2, [])));
+  assert.throws(() => parseMidi(smf(1, [0, 60, 100])));
+  assert.throws(() => parseMidi(smf(0, [0, 144, 60, 70]).slice(0, -1)));
+  assert.throws(() => parseMidi(smf(0, [128, 128, 128, 128, 0])));
+  for (const invalid of [[], [128], [-1], [{}], [null], [{left: [3.2]}]]) {
+    assert.throws(() => jsonSteps(invalid));
+  }
+});
+
+function setup(mode = "both", guideSound = false, level = "beginner") {
+  const sent = [], feedback = [];
+  const lights = new Lights({right: 3, left: 2});
+  lights.guideSound = guideSound;
+  const engine = new Practice(lights, () => {}, (...args) => feedback.push(args));
+  engine.setLevel(level);
+  engine.reset(jsonSteps([{right: [60, 64], left: 48}, 67]), mode);
+  engine.delay = 0;
+  lights.output = {send: bytes => sent.push(bytes)};
+  engine.start();
+  return {engine, sent, feedback};
+}
+
+test("advanced hints light only unfinished notes after a miss and reset each step", () => {
+  const {engine, sent, feedback} = setup("both", false, "advanced");
+  assert.deepEqual(sent, []);
+  engine.press(60);
+  assert.deepEqual(sent, []);
+  engine.press(65);
+  assert.deepEqual(feedback, [[60, true], [65, false]]);
+  assert.equal(engine.index, 0);
+  assert.deepEqual(sent.splice(0), [
+    [0xb3, 11, 0], [0x93, 64, 100], [0xb2, 11, 0], [0x92, 48, 100],
+  ]);
+  engine.press(65);
+  assert.deepEqual(sent, []);
+  engine.press(48);
+  engine.press(64);
+  assert.equal(engine.index, 1);
+  assert.deepEqual(sent.splice(0), [[0x82, 48, 0], [0x83, 64, 0]]);
+  engine.press(67);
+  assert.equal(engine.state, "done");
+  assert.ok(sent.every(([status]) => (status & 0xf0) === 0xb0));
+});
+
+test("advanced remembers hints on resume but clears them on a new song", () => {
+  const {engine, sent} = setup("left", false, "advanced");
+  engine.pause();
+  sent.length = 0;
+  engine.start();
+  assert.deepEqual(sent, []);
+  engine.press(51);
+  engine.pause();
+  assert.deepEqual(sent.splice(0, 3), [[0xb2, 11, 0], [0x92, 48, 100], [0x82, 48, 0]]);
+  sent.length = 0;
+  engine.start();
+  assert.deepEqual(sent, [[0xb2, 11, 0], [0x92, 48, 100]]);
+  engine.reset(jsonSteps([60, 62]), "right");
+  sent.length = 0;
+  engine.press(60); // A key press can also start a song.
+  assert.deepEqual(sent, []);
+  engine.press(61);
+  assert.deepEqual(sent, [[0xb3, 11, 0], [0x93, 62, 100]]);
+});
+
+test("switching levels changes the lights without losing chord progress", () => {
+  const {engine, sent} = setup("right");
+  engine.press(60);
+  sent.length = 0;
+  engine.setLevel("advanced");
+  assert.deepEqual(sent.splice(0), [[0x83, 64, 0]]);
+  engine.setLevel("beginner");
+  assert.deepEqual(sent.splice(0), [[0x93, 64, 100]]);
+  engine.press(64);
+  assert.equal(engine.index, 1);
+});
+
+test("wait indefinitely for missing pitches and resume only the unfinished chord", async () => {
+  const {engine, sent, feedback} = setup();
+  assert.deepEqual(sent.splice(0), [
+    [179, 11, 0], [147, 60, 100], [147, 64, 100],
+    [178, 11, 0], [146, 48, 100],
+  ]);
+  engine.press(65);
+  assert.deepEqual(feedback, [[65, false]]);
+  assert.deepEqual(sent, []);
+  engine.press(60);
+  await wait(5);
+  assert.equal(engine.index, 0);
+  assert.deepEqual(sent.splice(0), [[131, 60, 0]]);
+  engine.pause();
+  assert.deepEqual(sent.splice(0), [
+    [131, 64, 0], [130, 48, 0], [176, 123, 0], [178, 123, 0], [179, 123, 0],
+    [179, 120, 0], [179, 11, 127], [178, 120, 0], [178, 11, 127],
+  ]);
+  engine.press(64);
+  engine.start();
+  assert.deepEqual(sent.splice(0), [[179, 11, 0], [147, 64, 100], [178, 11, 0], [146, 48, 100]]);
+  engine.press(64);
+  engine.press(48);
+  await wait(5);
+  assert.deepEqual(sent.splice(0), [[131, 64, 0], [130, 48, 0], [147, 67, 100]]);
+  engine.press(67);
+  await wait(5);
+  assert.equal(engine.state, "done");
+  assert.equal(engine.lights.lit.size, 0);
+  assert.deepEqual(sent.slice(-4), [[179, 120, 0], [179, 11, 127], [178, 120, 0], [178, 11, 127]]);
+});
+
+test("changing songs cancels pending steps and panic covers custom channels", async () => {
+  const {engine, sent} = setup("right");
+  engine.delay = 1;
+  engine.press(60);
+  engine.press(64);
+  engine.reset(jsonSteps([{left: 50}, 65]), "left");
+  engine.lights.channels.left = 7;
+  sent.length = 0;
+  engine.start();
+  await wait(5);
+  assert.equal(engine.steps.length, 1);
+  assert.deepEqual(sent, [[183, 11, 0], [151, 50, 100]]);
+  engine.pause();
+  assert.deepEqual(sent.slice(2), [
+    [135, 50, 0], [176, 123, 0], [178, 123, 0], [179, 123, 0], [183, 123, 0],
+    [183, 120, 0], [183, 11, 127],
+  ]);
+});
+
+test("the inter-step pause ignores extra input and can be interrupted", async () => {
+  const {engine, sent} = setup("right");
+  engine.delay = 10;
+  engine.press(60);
+  engine.press(64);
+  engine.press(67);
+  assert.equal(engine.index, 1);
+  engine.pause();
+  sent.length = 0;
+  await wait(20);
+  assert.deepEqual(sent, []);
+  engine.start();
+  assert.deepEqual(sent, [[0xb3, 11, 0], [0x93, 67, 100]]);
+});
+
+test("one physical press turns off a unison on both channels", () => {
+  const {engine, sent} = setup("both", true);
+  engine.reset(jsonSteps([{left: 55, right: 55}]), "both");
+  sent.length = 0;
+  engine.start();
+  engine.press(55);
+  assert.deepEqual(sent.slice(0, 4), [[147, 55, 100], [146, 55, 100], [131, 55, 0], [130, 55, 0]]);
+  assert.equal(engine.state, "done");
+});
+
+test("silent guides are the default, one mute per channel until cleanup", () => {
+  const lights = new Lights({right: 8, left: 8});
+  const sent = [];
+  lights.output = {send: bytes => sent.push(bytes)};
+  const notes = [{hand: "right", pitch: 60}, {hand: "left", pitch: 48}];
+  lights.show(notes);
+  lights.show(notes);
+  assert.deepEqual(sent, [[0xb8, 11, 0], [0x98, 60, 100], [0x98, 48, 100]]);
+  lights.panic();
+  assert.deepEqual(sent.slice(-2), [[0xb8, 120, 0], [0xb8, 11, 127]]);
+  sent.length = 0;
+  lights.guideSound = true;
+  lights.show(notes);
+  assert.deepEqual(sent, [[0x98, 60, 100], [0x98, 48, 100]]);
+  lights.panic();
+  assert.equal(sent.some(m => (m[0] & 0xf0) === 0xb0 && m[1] === 11), false);
+});

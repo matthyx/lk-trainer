@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 360" preserveAspectRatio="none">
+  <defs>
+    <path id="spark" d="M0-13Q1-1 10 0 1 1 0 13-1 1-10 0-1-1 0-13Z"/>
+    <path id="star" d="M-2-9q2-4 4 0l2 5 5 1q4 1 1 4L6 4l1 5q1 4-3 2L0 8l-5 3q-3 1-2-2l1-5-4-4q-3-3 1-3l5-1Z"/>
+    <linearGradient id="tail"><stop stop-color="#ffcee4"/><stop offset="1" stop-color="#c5beff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g fill="#c6d1ff">
+    <g opacity=".7">
+      <circle cx="23" cy="111" r="2"/><circle cx="151" cy="49" r="2"/><circle cx="204" cy="20" r="1.5"/>
+      <circle cx="287" cy="80" r="2"/><circle cx="337" cy="158" r="1.5"/><circle cx="354" cy="214" r="3"/>
+      <circle cx="378" cy="63" r="2.5"/><circle cx="245" cy="248" r="2"/><circle cx="428" cy="233" r="1.5"/>
+      <circle cx="492" cy="119" r="2"/><circle cx="541" cy="200" r="1.5"/><circle cx="670" cy="61" r="2"/>
+      <circle cx="706" cy="290" r="2.5"/><circle cx="854" cy="81" r="2"/><circle cx="912" cy="139" r="1.6"/>
+      <circle cx="935" cy="253" r="2"/><circle cx="1018" cy="27" r="1.5"/><circle cx="1141" cy="86" r="2.5"/>
+      <circle cx="1095" cy="207" r="2"/><circle cx="1176" cy="178" r="1.7"/><circle cx="810" cy="261" r="1.5"/>
+      <circle cx="876" cy="318" r="2.4"/><circle cx="472" cy="30" r="1.4"/><circle cx="98" cy="239" r="1.8"/>
+    </g>
+    <path fill="none" stroke="#bcbaff" opacity=".38" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 111 0.1 217 .1 178" d="M38 185 260 40 430 185 579 31 678 190 858 37 1044 209 1187 28M40 251 280 322 526 280 813 310 1094 246 1190 300"/>
+    <use xlink:href="#spark" transform="translate(48 214) scale(.8)"/>
+    <use xlink:href="#spark" transform="translate(275 171) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(501 281) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(893 204) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(1170 46) scale(.75)"/>
+  </g>
+  <g fill="#fff5c3">
+    <use xlink:href="#spark" x="85" y="58"/><use xlink:href="#spark" x="395" y="126"/>
+    <use xlink:href="#spark" transform="translate(483 259) scale(.42)"/>
+    <use xlink:href="#spark" x="951" y="57"/><use xlink:href="#spark" x="1031" y="253"/>
+    <use xlink:href="#spark" transform="translate(842 142) scale(.52)"/>
+  </g>
+  <g fill="#ffda75">
+    <use xlink:href="#star" transform="translate(235 62) rotate(15) scale(.86)"/>
+    <use xlink:href="#star" transform="translate(313 278) rotate(-17) scale(.65)"/>
+    <use xlink:href="#star" transform="translate(847 227) rotate(-15) scale(.9)"/>
+    <use xlink:href="#star" transform="translate(1139 230) rotate(16) scale(.75)"/>
+  </g>
+  <g transform="translate(341 97) rotate(-32)">
+    <path fill="url(#tail)" d="M0-3Q50-6 146 0 50 0 0 4Z"/>
+    <circle r="4" fill="#ffe5ee"/>
+  </g>
+  <g transform="translate(934 305) rotate(-29)">
+    <path fill="url(#tail)" d="M0-2Q70-6 131 0 80-1 0 3Z"/>
+    <circle r="3" fill="#ffe5ee"/>
+  </g>
+</svg>

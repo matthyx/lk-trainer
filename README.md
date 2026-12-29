@@ -1,0 +1,57 @@
+# lk-trainer
+
+A self-paced piano trainer for the Casio LK-S450. One Go binary serves the UI, fonts and six starter songs. It works offline on a home LAN. No external Go modules, frontend build or CDN required.
+
+## Run
+
+With Go 1.27 or newer, run `go run .` and open [localhost:8080](http://localhost:8080) in Chrome. Tap a glowing key to try it without MIDI.
+
+```sh
+CGO_ENABLED=0 go build -o lk-trainer .
+./lk-trainer -addr :8080
+```
+
+To cross-compile for Linux, use `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o lk-trainer-linux .` or change `amd64` to `arm64`. Copy just the binary. Run `go test ./...` for the HTTP tests and optionally `node --test tests/*.test.mjs` with Node 22+ for the parser and practice tests.
+
+## Android and MIDI
+
+[Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API) needs a secure context. Choose one connection method.
+
+- **Localhost** — With the server running and the tablet connected through [ADB](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server), run `adb reverse tcp:8080 tcp:8080`. Open `http://localhost:8080` on the tablet. Keep ADB connected. Wireless debugging can free the USB port for the piano.
+- **LAN** — Use a certificate trusted by the tablet that covers the server’s LAN address. For example, with [mkcert](https://github.com/FiloSottile/mkcert#mobile-devices), replace the sample IP below, install only the public `rootCA.pem` from `mkcert -CAROOT` as a trusted CA on your own tablet, and keep private keys on the host. Open `https://192.168.1.20:8080` in Chrome.
+
+```sh
+mkcert -cert-file cert.pem -key-file key.pem 192.168.1.20 localhost
+./lk-trainer -tls-cert cert.pem -tls-key key.pem
+```
+
+1. Connect **USB TO HOST** on the keyboard to the device running Chrome using a USB data cable and a host adapter if needed.
+2. Select **MENU → SETTING → MIDI In Navigate → Listen**. The [LK-S450 guide, page EN-148](https://support.casio.com/storage/en/manual/pdf/EN/008/LKS450_usersguide_EN.pdf#page=149) lists the defaults as **04** for right hand and **03** for left hand.
+3. Tap **Connect MIDI** and allow access. **Hardware Setup** lets you select ports, match navigation channels or turn all notes off. Settings are saved in this browser.
+4. Choose a song and tap **Start**. Play the mint right-hand keys or pink left-hand keys. Each chord waits for all its notes, in any order. Tap **Wait Mode** to adjust the 200 ms pause between steps. **ABC** switches to French solfège or hides labels.
+
+Choose a level under **Wait Mode**. **Beginner** lights each target on the Casio from the start. In **Advanced**, follow the on-screen notes first. If you play a wrong note, only the keys still needed for that step light up. The next step starts with the lights off. You can switch levels mid-song, and the browser remembers your choice.
+
+Guide lights are silent by default. Keep **Local Control** on to hear your own playing. Enable **Hardware Setup → Play guide notes on the keyboard** to hear the guide too. The speaker button controls the touch piano separately.
+
+Silent mode sets [MIDI expression (CC11)](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/2022/mutual/CTS400_410_LKS450_MIDI_EN.pdf#page=8) to zero on the active navigation channels. Pausing, restarting or finishing restores expression to 127. Reserve these channels for the trainer while practicing.
+
+## Add songs
+
+Drop a MIDI file onto the page or tap **Import MIDI**. Browser imports stay on the device until reload. Formats 0 and 1 are supported. **Tracks** lets you change the suggested hands, split a part at middle C, or skip it. The trainer groups onsets within 1/32 of a beat and leaves the pace to the player.
+
+For a shared library, run `./lk-trainer -songs-dir ./songs` with an existing directory. Open the song picker to refresh. `GET /api/songs` lists embedded songs and top-level `.mid` and `.json` files with their titles and URLs. Use a dedicated folder on a trusted network since anyone with access to the server can read these songs.
+
+JSON files contain an array of steps. A number is a right-hand note, an array is a chord, and an object assigns notes to either hand. Use MIDI pitches 0–127, with 60 for middle C.
+
+```json
+[60, [60, 64], {"left": 48, "right": [64, 67]}, {"left": 55}]
+```
+
+## Credits
+
+Five starter songs simplify public-domain melodies in C with easy left-hand cues. Sources include Weckerlin’s 1870 [Frère Jacques](https://fr.wikisource.org/wiki/Chansons_et_rondes_enfantines/Fr%C3%A8re_Jacques) and [Au clair de la lune](https://fr.wikisource.org/wiki/Chansons_et_rondes_enfantines/Au_clair_de_la_lune), Widor’s 1883 [Ah ! vous dirai-je, maman](https://imslp.org/wiki/Vieilles_Chansons_et_Danses_pour_les_Petits_Enfants_%28Folk_Songs%2C_French%29) for Twinkle Twinkle Little Star, [Beethoven’s Ninth, Schott, 1826](https://digital.library.sydney.edu.au/nodes/view/15447) for Ode to Joy, and the [Good Night chorus in Carmina Yalensia, 1867](https://upload.wikimedia.org/wikipedia/commons/e/e4/Carmina_Yalensia_-_a_complete_and_accurate_collection_of_Yale_College_songs_-_with_piano_accompaniment_%28IA_carminayalensiac00garr%29.pdf#page=53) for Mary Had a Little Lamb.
+
+**Zelda Theme (Easy)** adapts bars 33–52 of the supplied `zelda.mid` into 92 single-note melody steps with 18 optional left-hand cues. Both hands fit within the two octaves shown on the tablet.
+
+Fredoka and Nunito are bundled under the [SIL Open Font License](static/fonts/).

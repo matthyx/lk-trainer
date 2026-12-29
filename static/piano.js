@@ -1,0 +1,205 @@
+const letters = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const solfege = ["Do", "Do♯", "Ré", "Ré♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
+const isBlack = pitch => letters[pitch % 12].includes("♯");
+const octave = pitch => Math.floor(pitch / 12) - 1;
+const keys = document.querySelector("#keys");
+const lane = document.querySelector("#notes");
+const effects = document.querySelector("#effects");
+const positions = new Map();
+let names, keyboardRange, compact;
+
+function label(pitch) {
+  if (names === "none") return "";
+  return (names === "sol" ? solfege : letters)[pitch % 12];
+}
+
+// Keep two octaves still for beginners. For wider imports, move the window
+// only when a new target would be unreachable. Never cut a chord in half.
+function rangeFor(pending) {
+  const pitches = pending.map(n => n.pitch);
+  if (!pitches.length || pitches.every(p => positions.has(p))) return keyboardRange;
+  const low = Math.min(...pitches);
+  const high = Math.max(...pitches);
+  const span = compact ? 14 : 24;
+  let start = Math.max(0, Math.min(127 - span, low - 4, Math.floor((high + low - span) / 2)));
+  if (isBlack(start)) start--;
+  let end = Math.min(127, Math.max(high, start + span));
+  if (isBlack(end)) end++;
+  return [start, end];
+}
+
+function buildKeys(range) {
+  keyboardRange = range;
+  positions.clear();
+  keys.replaceChildren();
+  let whites = 0;
+  for (let pitch = range[0]; pitch <= range[1]; pitch++) {
+    const black = isBlack(pitch);
+    const key = document.createElement("button");
+    key.className = black ? "key black" : "key";
+    key.dataset.pitch = pitch;
+    key.setAttribute("aria-label", letters[pitch % 12] + octave(pitch));
+    if (!black) key.textContent = label(pitch);
+    positions.set(pitch, {key, x: black ? whites : whites + .5});
+    keys.append(key);
+    if (!black) whites++;
+  }
+  keys.parentElement.style.setProperty("--key-width", 100 / whites + "%");
+  for (const [pitch, pos] of positions) {
+    const half = isBlack(pitch) ? .295 : .5;
+    pos.key.style.left = (pos.x - half) * 100 / whites + "%";
+    pos.center = pos.x / whites;
+    if (whites > 22) pos.key.style.fontSize = "min(12px, " + (63 / whites) + "vw)";
+  }
+}
+
+function svg(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+
+function drawNote(group, note, x, bottom, width, height, target) {
+  const left = note.hand === "left";
+  const fill = left ? "#ffaccb" : "#71f0cc";
+  const shade = left ? "#e16b99" : "#22bfa0";
+  const radius = Math.min(15, height * .28, width * .35);
+  const box = {x: x - width / 2, y: bottom - height, width, height, rx: radius};
+  if (target) {
+    group.append(svg("rect", {...box, fill, opacity: .24, stroke: fill, "stroke-width": 14}));
+  }
+  group.append(
+    svg("rect", {...box, fill: shade, stroke: "#1d2043", "stroke-width": 2.5}),
+    svg("rect", {...box, height: height - 5, fill}),
+    svg("rect", {...box, y: box.y + 2, x: box.x + 2, width: width - 4, height: height - 9,
+      rx: radius - 2, stroke: "#ffffff65", "stroke-width": 2}),
+  );
+  const text = svg("text", {
+    x, y: bottom - height / 2 - 1, fill: "#212745",
+    "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Fredoka",
+    "font-weight": 600, "font-size": Math.min(28, height * .48, width * (names === "sol" ? .42 : .59)),
+  });
+  text.textContent = label(note.pitch);
+  group.append(text);
+}
+
+export function paint(practice, noteNames, duration = 0) {
+  const {pending, index, steps} = practice;
+  const narrow = lane.clientWidth < 570;
+  if (names !== noteNames || compact !== narrow || (index === 0 && practice.state === "ready")) {
+    compact = narrow;
+    names = noteNames;
+    buildKeys(compact ? [55, 69] : [48, 72]);
+  }
+  const range = rangeFor(pending);
+  if (range !== keyboardRange) buildKeys(range);
+
+  for (const [pitch, {key}] of positions) {
+    const target = practice.timer === null && pending.find(note => note.pitch === pitch);
+    key.classList.toggle("right", target?.hand === "right");
+    key.classList.toggle("left-hand", target?.hand === "left");
+    if (isBlack(pitch)) key.textContent = target ? label(pitch) : "";
+  }
+
+  const width = lane.clientWidth, height = lane.clientHeight - 8;
+  const spacing = height / Math.max(height < 170 ? 3 : 4, Math.round(height / (compact ? 72 : 95)));
+  const keyWidth = keys.firstChild.getBoundingClientRect().width;
+  const h = Math.min(74, spacing * .77, keyWidth * 1.4);
+  const group = svg("g", {});
+  for (let i = 0; i * spacing < height; i++) {
+    const notes = i === 0 ? pending : steps[index + i];
+    if (!notes?.length || notes.some(n => !positions.has(n.pitch))) break;
+    const seen = new Set();
+    for (const note of notes) {
+      if (seen.has(note.pitch)) continue;
+      seen.add(note.pitch);
+      const center = positions.get(note.pitch).center;
+      let w = Math.min(keyWidth * .82, 88);
+      for (const other of notes) {
+        if (other.pitch !== note.pitch) {
+          w = Math.min(w, Math.abs(center - positions.get(other.pitch).center) * width - 3);
+        }
+      }
+      drawNote(group, note, center * width, height - i * spacing - 2, Math.max(7, w), h, i === 0);
+    }
+  }
+  lane.replaceChildren(group);
+  if (duration && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    group.animate([{transform: "translateY(-" + spacing + "px)"}, {transform: "translateY(0)"}],
+      {duration, easing: "ease-out"});
+  }
+  document.querySelector("#hint").textContent = pending.length
+    ? "Play " + pending.map(n => letters[n.pitch % 12] + octave(n.pitch)).join(" and ") : "";
+}
+
+export function feedback(pitch, correct) {
+  const position = positions.get(pitch);
+  if (!position) {
+    // An off-screen miss must not move the learner's target.
+    const hint = document.createElement("span");
+    hint.className = "miss";
+    hint.style[pitch < keyboardRange[0] ? "left" : "right"] = "8px";
+    hint.textContent = label(pitch) || "♪";
+    effects.append(hint);
+    setTimeout(() => hint.remove(), 550);
+    return;
+  }
+  const {key, center} = position;
+  const type = correct ? "success" : "wrong";
+  key.classList.add(type);
+  setTimeout(() => key.classList.remove(type), 300);
+  if (!correct) return;
+
+  for (let i = 0; i < 10; i++) {
+    const size = 12 + Math.random() * 18;
+    const star = svg("svg", {viewBox: "0 0 36 36"});
+    star.append(svg("use", {href: "#star", fill: ["#ffe477", "#ff98bc", "#96fbda"][i % 3]}));
+    Object.assign(star.style, {
+      left: center * 100 + "%", top: lane.clientHeight + "px", width: size + "px", height: size + "px",
+    });
+    effects.append(star);
+    const dx = (Math.random() - .5) * 230, dy = Math.random() * 145 + 50;
+    const animation = star.animate([
+      {transform: "scale(.4)"},
+      {opacity: 1, offset: .6},
+      {transform: "translate(" + dx + "px,-" + dy + "px) rotate(140deg)", opacity: 0},
+    ], {duration: 500 + Math.random() * 400, easing: "ease-out"});
+    animation.onfinish = () => star.remove();
+  }
+}
+
+let audio;
+function sound(pitch) {
+  if (!window.AudioContext) return;
+  audio ??= new AudioContext();
+  if (audio.state === "suspended") audio.resume();
+  const t = audio.currentTime;
+  const wave = audio.createOscillator(), envelope = audio.createGain();
+  wave.type = "triangle";
+  wave.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+  envelope.gain.setValueAtTime(0, t);
+  envelope.gain.linearRampToValueAtTime(.17, t + .008);
+  envelope.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
+  wave.connect(envelope).connect(audio.destination);
+  wave.start();
+  wave.stop(t + 1.1);
+}
+
+export function setupPiano(press, refresh) {
+  function play(event) {
+    const key = event.target.closest(".key");
+    if (!key) return;
+    const pitch = Number(key.dataset.pitch);
+    press(pitch);
+    if (document.querySelector("#sound").getAttribute("aria-pressed") === "true") sound(pitch);
+  }
+  keys.addEventListener("pointerdown", event => {
+    if (event.button === 0) play(event);
+  });
+  // Avoid a synthetic click landing on the finish dialog after a long touch.
+  keys.addEventListener("touchend", event => event.preventDefault(), {passive: false});
+  keys.addEventListener("click", event => {
+    if (event.detail === 0) play(event); // Keyboard or screen reader activation
+  });
+  new ResizeObserver(refresh).observe(lane);
+}

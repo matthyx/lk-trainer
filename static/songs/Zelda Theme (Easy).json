@@ -1,0 +1,22 @@
+[
+  {"right":57,"left":48}, {"right":52}, {"right":57}, {"right":57}, {"right":59}, {"right":60}, {"right":62},
+  {"right":64,"left":48}, {"right":64}, {"right":64}, {"right":65}, {"right":67},
+  {"right":69,"left":50}, {"right":69}, {"right":69}, {"right":67}, {"right":65},
+  {"right":67,"left":48}, {"right":65}, {"right":64}, {"right":64},
+  {"right":62,"left":50}, {"right":62}, {"right":64}, {"right":65}, {"right":64}, {"right":62},
+  {"right":60,"left":52}, {"right":60}, {"right":62}, {"right":64}, {"right":62}, {"right":60},
+  {"right":59}, {"right":59}, {"right":63}, {"right":66},
+  {"right":64,"left":52},
+  {"right":57,"left":48}, {"right":52}, {"right":57}, {"right":57}, {"right":59}, {"right":60}, {"right":62},
+  {"right":64,"left":48}, {"right":64}, {"right":64}, {"right":65}, {"right":67},
+  {"right":69,"left":50}, {"right":67}, {"right":71},
+  {"right":72,"left":48}, {"right":67}, {"right":64},
+  {"right":65,"left":50}, {"right":69},
+  {"right":68,"left":52}, {"right":64}, {"right":64},
+  {"right":65,"left":50}, {"right":69},
+  {"right":68,"left":52}, {"right":64}, {"right":64},
+  {"right":65,"left":53}, {"right":65}, {"right":64}, {"right":65}, {"right":65}, {"right":67}, {"right":69}, {"right":64}, {"right":62},
+  {"right":60,"left":52}, {"right":60}, {"right":59}, {"right":60}, {"right":60}, {"right":62}, {"right":64}, {"right":62}, {"right":60},
+  {"right":62,"left":50}, {"right":62}, {"right":60}, {"right":62}, {"right":62}, {"right":64}, {"right":65},
+  {"right":69}
+]

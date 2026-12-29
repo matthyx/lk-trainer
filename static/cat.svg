@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 214">
+  <defs>
+    <linearGradient id="glass" x2=".2" y2="1">
+      <stop stop-color="#99eaff"/><stop offset=".63" stop-color="#86adee"/><stop offset="1" stop-color="#7876ce"/>
+    </linearGradient>
+    <clipPath id="face">
+      <path d="M60 83Q58 67 63 53Q66 44 74 50L89 61Q102 57 116 61L134 50Q141 46 143 54L146 84C161 115 131 125 102 125S45 112 60 83Z"/>
+    </clipPath>
+  </defs>
+  <g stroke="#222443" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tail and air tank -->
+    <path d="M79 157Q42 184 23 153Q16 140 27 136Q34 134 39 144Q46 155 69 143" fill="#ffac59"/>
+    <path d="M36 164q4-7 10-10m4 14 4-11" stroke="#e68047" stroke-width="5"/>
+    <rect x="49" y="106" width="50" height="55" rx="13" transform="rotate(18 74 133)" fill="#9e8af9"/>
+    <!-- Boots -->
+    <path fill="#d0d6ff" d="m91 152-26 13q-13-12-23 0-5 7 3 18c6 10 16 11 25 8l31-13Z"/>
+    <path fill="#9576eb" d="M57 161Q44 169 56 189l-7-3q-13-13-7-22 6-8 15-3Z"/>
+    <path fill="#f3f5ff" d="m99 163-15 17c-13 6-8 21 5 24q11 2 20-7l15-23Z"/>
+    <path fill="#a28afd" d="M114 190q-14-10-28-9c-9 1-13 10-6 17q14 15 34-8Z"/>
+    <path d="M92 189l6 4m-12-1 5 4" stroke="#6651b3" stroke-width="2.6"/>
+    <!-- Suit, paw and mission patch -->
+    <path fill="#fffdf3" d="m87 114 42 13c6 21 6 46-9 54-9 5-46-10-48-24q-2-19 15-43Z"/>
+    <path d="M76 141q6 27 50 28c-6 20-44 3-51-8q-4-7 1-20Z" fill="#c2cef9" stroke="none"/>
+    <path d="M78 117q-26 7-24 28c1 16 17 20 23 7l13-18" fill="#f8faff"/>
+    <path d="M57 134q7-1 19 9l-2 7q-8-9-19-9Z" fill="#a48cfd" stroke-width="3"/>
+    <path d="M129 129q17-1 22-18l20 8q-6 35-39 37" fill="#fff"/>
+    <path d="M147 119q12-1 23 10l-4 7q-6-10-23-10Z" fill="#a48cfd" stroke-width="3"/>
+    <path d="M151 115q-7-8-2-11 4-4 7 0c-1-13 4-19 10-12 4-8 12-4 10 3q9-2 7 8-2 11-14 20Z" fill="#fff4db"/>
+    <path d="M166 105q-4 0-6 5-1 3 2 3l8 3q4-2 1-7Z" fill="#f68d8f" stroke="none"/>
+    <path d="m163 100 1-2m6 3 1-2m4 6 1-2" stroke="#f68d8f" stroke-width="3.3"/>
+    <path d="m111 145 2 7 7 3-7 4-3 7-5-6-7-1 4-7-1-6 7 2Z" fill="#ffcf53" stroke-width="2.4"/>
+    <!-- Helmet -->
+    <g transform="rotate(11 104 83)">
+      <path d="M59 46 46 23" fill="none"/>
+      <circle cx="45" cy="21" r="7" fill="#ffbe56"/>
+      <path d="M60 119q40 27 91 0l-4 12q-39 22-80 0Z" fill="#9082f1"/>
+      <rect x="38" y="70" width="130" height="35" rx="13" fill="#bcb1ff"/>
+      <path d="M43 83C43 48 69 20 103 20s60 26 60 62c0 36-22 51-60 51S43 117 43 83Z" fill="#f5f6ff"/>
+      <path d="M53 85q-1-49 50-52 48 2 50 51 3 42-49 42-54 0-51-41Z" fill="url(#glass)" stroke-width="3.2"/>
+      <g clip-path="url(#face)">
+        <path d="M44 40h120v95H44z" fill="#fff6e2"/>
+        <path d="M54 43h97v39c-41 13-34-13-49-13S92 97 54 84Z" fill="#ffb357" stroke="none"/>
+        <path d="M93 57v9m10-9v7m9-7v9" stroke="#e67f45" stroke-width="4.7"/>
+        <path d="M54 94q4 22 47 23t49-22v34H52Z" fill="#ffdab1" stroke="none"/>
+      </g>
+      <path d="M60 83Q58 67 63 53Q66 44 74 50L89 61Q102 57 116 61L134 50Q141 46 143 54L146 84C161 115 131 125 102 125S45 112 60 83Z" fill="none" stroke-width="3.2"/>
+      <path d="M68 73l1-14 11 9m47 0 9-9 2 14" fill="#ff8c84" stroke="none"/>
+      <g fill="#292443" stroke="none">
+        <ellipse cx="83" cy="90" rx="5.6" ry="7.5"/><ellipse cx="124" cy="90" rx="5.6" ry="7.5"/>
+        <circle cx="84" cy="87" r="2" fill="white"/><circle cx="125" cy="87" r="2" fill="white"/>
+        <ellipse cx="74" cy="100" rx="7" ry="4.5" fill="#ffaaa1"/><ellipse cx="133" cy="100" rx="7" ry="4.5" fill="#ffaaa1"/>
+      </g>
+      <path d="M99 100q4 17 10 0" fill="#ff8793" stroke-width="2.6"/>
+      <path d="M95 98q5 6 9-2 4 8 9 2m-11-3h4" fill="none" stroke-width="2.7"/>
+      <path d="M56 64Q66 39 92 36m10-1h5" stroke="white" fill="none" stroke-width="6"/>
+      <path d="M153 86q0 12-7 21" stroke="white" stroke-width="4" fill="none" opacity=".75"/>
+    </g>
+  </g>
+</svg>

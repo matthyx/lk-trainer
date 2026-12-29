@@ -1,0 +1,12 @@
+[
+  {"right":60,"left":48}, {"right":62}, {"right":64}, {"right":60},
+  {"right":60,"left":48}, {"right":62}, {"right":64}, {"right":60},
+  {"right":64,"left":48}, {"right":65}, {"right":67},
+  {"right":64,"left":48}, {"right":65}, {"right":67},
+  {"right":67,"left":55}, {"right":69}, {"right":67}, {"right":65},
+  {"right":64,"left":48}, {"right":60},
+  {"right":67,"left":55}, {"right":69}, {"right":67}, {"right":65},
+  {"right":64,"left":48}, {"right":60},
+  {"right":60,"left":48}, {"right":55}, {"right":60},
+  {"right":60,"left":48}, {"right":55}, {"right":60}
+]
