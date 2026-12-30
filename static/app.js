@@ -327,7 +327,6 @@ showSettings();
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && practice.state === "playing") practice.pause();
 });
-window.addEventListener("pagehide", () => practice.pause());
 window.addEventListener("beforeunload", () => practice.pause());
 
 listSongs().then(entries => {

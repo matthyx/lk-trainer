@@ -29,7 +29,7 @@ mkcert -cert-file cert.pem -key-file key.pem 192.168.1.20 localhost
 
 1. Connect **USB TO HOST** on the keyboard to the device running Chrome using a USB data cable and a host adapter if needed.
 2. Select **MENU → SETTING → MIDI In Navigate → Listen**. The [LK-S450 guide, page EN-148](https://support.casio.com/storage/en/manual/pdf/EN/008/LKS450_usersguide_EN.pdf#page=149) lists the defaults as **04** for right hand and **03** for left hand.
-3. Tap **Connect MIDI** and allow access. **Hardware Setup** lets you select ports, match navigation channels or turn all notes off. Settings are saved in this browser.
+3. Tap **Connect MIDI** once after opening or reloading the page. Allow access if prompted. **Hardware Setup** lets you select ports, match navigation channels or turn all notes off. Settings are saved in this browser.
 4. Choose a song and tap **Start**. Play the mint right-hand keys or pink left-hand keys. Each chord waits for all its notes, in any order. Tap **Wait Mode** to adjust the 200 ms pause between steps. **ABC** switches to French solfège or hides labels.
 
 Choose a level under **Wait Mode**. **Beginner** lights each target on the Casio from the start. In **Advanced**, follow the on-screen notes first. If you play a wrong note, only the keys still needed for that step light up. The next step starts with the lights off. You can switch levels mid-song, and the browser remembers your choice.
@@ -44,6 +44,8 @@ Silent mode sets [MIDI expression (CC11)](https://www.casio.com/content/dam/casi
 
 ### Reconnect MIDI on Android
 
+- Keep the page open when changing songs or reconnecting the USB cable. If the keyboard stops responding, tap **Hardware Setup → Reconnect MIDI**, close the panel and tap **Resume**. This reopens the ports using the same browser session and keeps your place in the song.
+- The touch piano works without requesting MIDI. Leaving the page releases the ports and removes the app’s event handlers. Chrome manages the underlying Android listeners, which can still accumulate across page loads.
 - If **MIDI couldn’t start** appears even with permission granted, save any unfinished work in Chrome. Go to **Settings → Apps → Chrome → Force stop**, then reopen LK Trainer. This releases Chrome’s MIDI listeners. Leave the browser data and certificates in place.
 - If **MIDI connected** appears but the keys stay dark, check **Beginner** mode, **Key Light → On** and **MIDI In Navigate → Listen**, especially after a keyboard restart. Tap **Pause** and **Resume** to send the guide notes again.
 

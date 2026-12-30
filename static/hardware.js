@@ -1,3 +1,5 @@
+import {createMidiSession} from "./midi-session.js";
+
 const $ = selector => document.querySelector(selector);
 const drawer = $("#hardware");
 const status = $("#midi-status");
@@ -12,7 +14,6 @@ function updatePort(type, available) {
   const auto = options.find(p => /casio|lk/i.test(p.name));
   select.replaceChildren(new Option("Auto" + (auto ? " · " + auto.name : " · Casio / LK"), "auto"),
     ...options.map(p => new Option(p.name, p.id)), new Option("Off", "off"));
-  select.disabled = !available;
   if (!options.some(p => p.id === preferred[type]) && preferred[type] !== "off") {
     preferred[type] = "auto";
   }
@@ -21,7 +22,6 @@ function updatePort(type, available) {
 }
 
 export function setupHardware(practice, save) {
-  let access, input;
   const {lights} = practice;
 
   function open() {
@@ -36,62 +36,62 @@ export function setupHardware(practice, save) {
     if ((status & 0xf0) === 0x90 && velocity > 0) practice.press(pitch);
   }
 
-  function refresh() {
-    const next = updatePort("input", access?.inputs);
-    const output = updatePort("output", access?.outputs);
-    if (input !== next || lights.output !== output) {
-      if (input || lights.output) practice.pause();
-      if (input) input.onmidimessage = null;
-      input = next;
-      if (input) input.onmidimessage = receive;
-      lights.output = output;
-      practice.updateLights();
-    }
-
-    const linked = Boolean(input && output);
-    connect.classList.toggle("linked", linked);
-    connect.querySelector("span").textContent = linked ? "MIDI connected" : "Connect MIDI";
-    if (access) {
-      accessButton.hidden = true;
-      status.textContent = linked
-        ? "Connected. Choose when keys light up in Wait Mode."
-        : "Connect the keyboard or select its MIDI ports below. You can also play on screen.";
-    }
-  }
-
-  async function request(manual) {
-    if (!window.isSecureContext || !navigator.requestMIDIAccess) {
-      status.textContent = !window.isSecureContext
-        ? "Web MIDI needs trusted HTTPS or localhost. See the README for tablet setup."
-        : "Web MIDI is unavailable here. Try Chrome, or play on screen.";
-      if (manual) open();
-      return;
-    }
-    accessButton.disabled = connect.disabled = true;
-    try {
-      access = await navigator.requestMIDIAccess({sysex: false});
-      access.onstatechange = refresh;
-      refresh();
-      if (manual && !(input && lights.output)) open();
-    } catch (error) {
+  function report({access, busy, linked, manual, error}) {
+    accessButton.disabled = connect.disabled = busy;
+    ports.input.disabled = ports.output.disabled = busy || !access;
+    const action = access ? "Reconnect MIDI" : "Connect MIDI";
+    accessButton.querySelector("span").textContent = busy ? "Connecting…" : action;
+    connect.classList.toggle("linked", Boolean(linked));
+    connect.querySelector("span").textContent = busy ? "Connecting…" : linked ? "MIDI connected" : action;
+    if (busy) {
+      status.textContent = "Looking for the keyboard…";
+    } else if (error) {
       // Android can run out of MIDI listeners even with permission granted.
-      if (error.name === "InvalidStateError") {
+      if (access) {
+        status.textContent = "Couldn’t open a MIDI port. Check the keyboard and selected ports, then tap Reconnect MIDI.";
+      } else if (error.name === "InvalidStateError") {
         status.textContent = "MIDI couldn’t start. Save your tabs and restart Chrome. On Android, use Settings → Apps → Chrome → Force stop, then reopen LK Trainer.";
       } else if (error.name === "NotAllowedError" || error.name === "SecurityError") {
         status.textContent = "Allow MIDI in Chrome’s site settings, then reconnect.";
       } else {
         status.textContent = "Couldn’t open MIDI. Check the USB cable and keyboard power, then reconnect.";
       }
-      if (manual) open();
-    } finally {
-      accessButton.disabled = connect.disabled = false;
+    } else if (linked) {
+      status.textContent = practice.state === "paused"
+        ? "Connected. Close this panel and tap Resume to keep playing."
+        : "Connected. Choose when keys light up in Wait Mode.";
+    } else {
+      status.textContent = "Plug in the keyboard or select its MIDI ports below. You can also play on screen.";
     }
+    if (manual && !linked) open();
+  }
+
+  const session = createMidiSession(practice, {
+    request: () => navigator.requestMIDIAccess({sysex: false}),
+    select: access => ({
+      input: updatePort("input", access.inputs),
+      output: updatePort("output", access.outputs),
+    }),
+    receive, report,
+  });
+
+  function connectMidi() {
+    if (!window.isSecureContext || !navigator.requestMIDIAccess) {
+      status.textContent = !window.isSecureContext
+        ? "Web MIDI needs trusted HTTPS or localhost. See the README for tablet setup."
+        : "Web MIDI is unavailable here. Try Chrome, or play on screen.";
+      open();
+      return;
+    }
+    session.connect();
   }
 
   for (const [type, select] of Object.entries(ports)) {
+    updatePort(type);
+    select.disabled = true;
     select.onchange = () => {
       preferred[type] = select.value;
-      refresh();
+      session.refresh();
     };
   }
   for (const hand of ["right", "left"]) {
@@ -113,11 +113,9 @@ export function setupHardware(practice, save) {
   };
   $("#setup").onclick = open;
   $("#panic").onclick = () => practice.pause();
-  connect.onclick = () => access ? open() : request(true);
-  accessButton.onclick = () => request(true);
-  refresh();
-  // Never cover the touch piano with an unsolicited permission prompt.
-  navigator.permissions?.query({name: "midi", sysex: false}).then(permission => {
-    if (permission.state === "granted" && !access && !connect.disabled) request(false);
-  }).catch(() => {});
+  // Wait for a tap even if permission was granted on a previous visit.
+  connect.onclick = () => connect.classList.contains("linked") ? open() : connectMidi();
+  accessButton.onclick = connectMidi;
+  window.addEventListener("pagehide", session.suspend);
+  window.addEventListener("pageshow", session.restore);
 }

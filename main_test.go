@@ -49,6 +49,7 @@ func TestEmbeddedApp(t *testing.T) {
 		"/songs.js":            "text/javascript",
 		"/midi-parser.js":      "text/javascript",
 		"/practice.js":         "text/javascript",
+		"/midi-session.js":     "text/javascript",
 		"/hardware.js":         "text/javascript",
 		"/wake-lock.js":        "text/javascript",
 		"/piano.js":            "text/javascript",

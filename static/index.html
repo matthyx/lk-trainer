@@ -176,6 +176,11 @@
   </dialog>
   <dialog id="hardware">
     <div class="heading"><h2>Hardware Setup</h2><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <h3>Web MIDI</h3>
+    <p id="midi-status" role="status">Tap Connect MIDI when you’re ready to use the keyboard.</p>
+    <button class="raised" id="access"><svg><use href="#plug"/></svg><span>Connect MIDI</span></button>
+    <label>MIDI input<select id="input"></select></label>
+    <label>MIDI output<select id="output"></select></label>
     <h3>Casio LK-S450</h3>
     <ol>
       <li>Connect the keyboard’s <b>USB TO HOST</b> port to this device with a USB data cable.</li>
@@ -188,11 +193,6 @@
     </div>
     <label class="guide-sound"><input type="checkbox" id="guide-sound">Play guide notes on the keyboard</label>
     <p>Leave this off for silent lights. You’ll still hear the keys you play.</p>
-    <h3>Web MIDI</h3>
-    <p id="midi-status" role="status">Use Chrome on localhost or trusted HTTPS. Allow MIDI access when prompted.</p>
-    <button class="raised" id="access"><svg><use href="#plug"/></svg>Connect MIDI</button>
-    <label>MIDI input<select id="input"></select></label>
-    <label>MIDI output<select id="output"></select></label>
     <button class="soft" id="panic">All notes off</button>
   </dialog>
   <dialog id="finish">
