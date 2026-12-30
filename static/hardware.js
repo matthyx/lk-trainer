@@ -73,8 +73,15 @@ export function setupHardware(practice, save) {
       access.onstatechange = refresh;
       refresh();
       if (manual && !(input && lights.output)) open();
-    } catch {
-      status.textContent = "Couldn’t open MIDI. Allow MIDI in Chrome’s site settings, then reconnect.";
+    } catch (error) {
+      // Android can run out of MIDI listeners even with permission granted.
+      if (error.name === "InvalidStateError") {
+        status.textContent = "MIDI couldn’t start. Save your tabs and restart Chrome. On Android, use Settings → Apps → Chrome → Force stop, then reopen LK Trainer.";
+      } else if (error.name === "NotAllowedError" || error.name === "SecurityError") {
+        status.textContent = "Allow MIDI in Chrome’s site settings, then reconnect.";
+      } else {
+        status.textContent = "Couldn’t open MIDI. Check the USB cable and keyboard power, then reconnect.";
+      }
       if (manual) open();
     } finally {
       accessButton.disabled = connect.disabled = false;

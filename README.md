@@ -42,6 +42,11 @@ Guide lights are silent by default. Keep **Local Control** on to hear your own p
 
 Silent mode sets [MIDI expression (CC11)](https://www.casio.com/content/dam/casio/global/support/manuals/electronic-musical-instruments/pdf/2022/mutual/CTS400_410_LKS450_MIDI_EN.pdf#page=8) to zero on the active navigation channels. Pausing, restarting or finishing restores expression to 127. Reserve these channels for the trainer while practicing.
 
+### Reconnect MIDI on Android
+
+- If **MIDI couldn’t start** appears even with permission granted, save any unfinished work in Chrome. Go to **Settings → Apps → Chrome → Force stop**, then reopen LK Trainer. This releases Chrome’s MIDI listeners. Leave the browser data and certificates in place.
+- If **MIDI connected** appears but the keys stay dark, check **Beginner** mode, **Key Light → On** and **MIDI In Navigate → Listen**, especially after a keyboard restart. Tap **Pause** and **Resume** to send the guide notes again.
+
 ## Add songs
 
 Drop a MIDI file onto the page or tap **Import MIDI**. Browser imports stay on the device until reload. Formats 0 and 1 are supported. **Tracks** lets you change the suggested hands, split a part at middle C, or skip it. The trainer groups onsets within 1/32 of a beat and leaves the pace to the player.
