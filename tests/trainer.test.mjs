@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readdir, readFile} from "node:fs/promises";
 import {setTimeout as wait} from "node:timers/promises";
 import {parseMidi, midiSteps} from "../static/midi-parser.js";
 import {jsonSteps} from "../static/songs.js";
@@ -44,6 +44,30 @@ test("split a single channel for chords spanning C4, keep a solo melody together
     jsonSteps([{left: 48, right: 60}]));
   assert.deepEqual(midiSteps(parseMidi(smf(0, [0, 144, 48, 70, 90, 60, 90]))),
     jsonSteps([48, 60]));
+});
+
+test("every starter song has complete finger guides in all three hand modes", async () => {
+  const folder = new URL("../static/songs/", import.meta.url);
+  const files = await readdir(folder);
+  for (const file of files.filter(name => name.endsWith(".json"))) {
+    const steps = jsonSteps(JSON.parse(await readFile(new URL(file, folder), "utf8")));
+    for (const mode of ["right", "left", "both"]) {
+      const engine = new Practice(new Lights({right: 3, left: 2}), () => {}, () => {});
+      engine.delay = 0;
+      engine.reset(steps, mode);
+      for (const notes of engine.steps) {
+        for (const {hand, pitch, keys} of notes) {
+          const context = file + ", " + mode + " step " + (engine.index + 1) + ", " + hand + " hand";
+          assert.ok(keys?.includes(pitch), context);
+          assert.equal(keys.length, 5, context);
+          assert.ok(keys.every(p => p >= 36 && p <= 96), context);
+        }
+        // A shared note takes only one press, even when both hands have a guide.
+        for (const pitch of new Set(notes.map(note => note.pitch))) engine.press(pitch);
+      }
+      assert.equal(engine.state, "done", file + ", " + mode);
+    }
+  }
 });
 
 test("Frère Jacques has a playable finger for each note in all three hand modes", async () => {

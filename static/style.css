@@ -211,6 +211,9 @@ main {
   /* Leave the D4–E5 melody and the C3–G3 bass lanes unobstructed. */
   .high-melody .guide[data-hand-side=left] { left: 25%; width: 15%; }
   .high-melody .guide[data-hand-side=right] { left: 85%; width: 15%; }
+  /* When notes fill C3–C5, place the hands in the three spare lanes at each end. */
+  .edge-guides .guide[data-hand-side=left] { left: 0; width: 14%; }
+  .edge-guides .guide[data-hand-side=right] { left: 86%; width: 14%; }
 }
 .guide svg { width: 100%; height: auto; min-height: 0; max-height: 220px; flex-shrink: 1; }
 #guides:has([data-hand-side=left]:not([hidden])) svg { max-width: 16vw; }

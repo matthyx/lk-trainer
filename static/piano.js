@@ -52,6 +52,7 @@ function buildKeys(range) {
     pos.key.style.left = (pos.x - half) * 100 / whites + "%";
     pos.center = pos.x / whites;
     if (whites > 22) pos.key.style.fontSize = "min(12px, " + (63 / whites) + "vw)";
+    else if (compact && whites > 14) pos.key.style.fontSize = "min(15px, " + (54 / whites) + "vw)";
   }
 }
 
@@ -87,11 +88,16 @@ function makeGuide(hand, refresh) {
   guides.append(button);
 }
 
-function drawGuides(practice) {
+function drawGuides({steps, index}, pending) {
   guides.hidden = !guided;
   if (!guided) return;
-  const {pending, steps, index} = practice;
-  const previousKeys = note => steps[index - 1]?.find(n => n.hand === note.hand)?.keys;
+  // The left hand often rests for several melody notes before moving.
+  function previousKeys(note) {
+    for (let i = index - 1; i >= 0; i--) {
+      const previous = steps[i].find(n => n.hand === note.hand);
+      if (previous) return previous.keys;
+    }
+  }
   // The hand can change shape for a black key without moving the thumb.
   const changed = note => note.keys && previousKeys(note)?.some((p, i) => p !== note.keys[i]);
   if (steps[index] !== lastStep && pending.some(changed)) showHands();
@@ -139,8 +145,21 @@ function drawNote(group, note, x, bottom, width, height, target) {
   group.append(text);
 }
 
+// Both MIDI channels stay active for a unison. Show the melody finger once
+// since Practice lists right-hand notes first and one press clears both.
+function distinctPitches(notes) {
+  if (notes.length < 2) return notes;
+  const seen = new Set();
+  return notes.filter(({pitch}) => {
+    if (seen.has(pitch)) return false;
+    seen.add(pitch);
+    return true;
+  });
+}
+
 export function paint(practice, noteNames, duration = 0) {
-  const {pending, index, steps} = practice;
+  const {index, steps} = practice;
+  const pending = distinctPitches(practice.pending);
   const narrow = lane.clientWidth < 570;
   const enabled = !fingers.hidden && fingers.getAttribute("aria-pressed") === "true";
   if (names !== noteNames || compact !== narrow || enabled !== guided || (index === 0 && practice.state === "ready")) {
@@ -153,8 +172,13 @@ export function paint(practice, noteNames, duration = 0) {
       && steps.every(step => step.every(n => n.pitch >= 41 && n.pitch <= 67));
     const highMelody = steps.some(step => step.some(n => n.hand === "right" && n.pitch > 72))
       && steps.every(step => step.every(n => n.pitch >= 48 && n.pitch <= 76));
+    // The usual hand illustrations occupy the lanes between C3 and G3,
+    // and above A4. Move them to the edges if a note needs that space.
+    const edgeGuides = guided && !lowBass && !highMelody && steps.some(step =>
+      step.some(n => (n.pitch > 48 && n.pitch < 55) || n.pitch > 69));
     guides.classList.toggle("low-bass", lowBass);
     guides.classList.toggle("high-melody", highMelody);
+    guides.classList.toggle("edge-guides", edgeGuides);
     if (lowBass) {
       buildKeys([41, guided && !compact ? 72 : 67]);
     } else if (highMelody) {
@@ -162,12 +186,14 @@ export function paint(practice, noteNames, duration = 0) {
       buildKeys([compact && trebleOnly ? 60 : 48, guided && !compact ? 81 : 76]);
     } else if (guided) {
       const left = steps.some(step => step.some(n => n.hand === "left"));
-      buildKeys(compact ? [left ? 48 : 55, 69] : [48, 76]);
+      if (edgeGuides) {
+        buildKeys([left ? 43 : 52, compact ? 72 : 77]);
+      } else buildKeys(compact ? [left ? 48 : 55, 69] : [48, 76]);
     } else buildKeys(compact ? [55, 69] : [48, 72]);
   }
   const range = rangeFor(pending);
   if (range !== keyboardRange) buildKeys(range);
-  drawGuides(practice);
+  drawGuides(practice, pending);
 
   for (const [pitch, {key}] of positions) {
     const target = practice.timer === null && pending.find(note => note.pitch === pitch);
@@ -191,12 +217,9 @@ export function paint(practice, noteNames, duration = 0) {
   const h = Math.min(74, spacing * .77, keyWidth * 1.4);
   const group = svg("g", {});
   for (let i = 0; i * spacing < height; i++) {
-    const notes = i === 0 ? pending : steps[index + i];
-    if (!notes?.length || notes.some(n => !positions.has(n.pitch))) break;
-    const seen = new Set();
+    const notes = i === 0 ? pending : distinctPitches(steps[index + i] ?? []);
+    if (!notes.length || notes.some(n => !positions.has(n.pitch))) break;
     for (const note of notes) {
-      if (seen.has(note.pitch)) continue;
-      seen.add(note.pitch);
       const center = positions.get(note.pitch).center;
       let w = Math.min(keyWidth * .82, 88);
       for (const other of notes) {
