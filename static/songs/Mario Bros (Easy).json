@@ -1,0 +1,24 @@
+[
+  {"right":64,"left":50,"leftThumb":53,"rightThumb":60}, {"right":64}, {"right":64}, {"right":60}, {"right":64},
+  {"right":67}, {"right":55,"rightKeys":[52,53,55,57,60]},
+
+  {"right":60}, {"right":55}, {"right":52},
+  {"right":57,"left":53,"rightKeys":[55,57,58,59,60]}, {"right":59}, {"right":58}, {"right":57},
+  {"right":55}, {"right":64,"left":48,"rightThumb":62}, {"right":67}, {"right":69}, {"right":65}, {"right":67},
+  {"right":64,"left":48,"rightThumb":59}, {"right":60}, {"right":62}, {"right":59},
+
+  {"right":60,"rightKeys":[52,53,55,57,60]}, {"right":55}, {"right":52},
+  {"right":57,"left":53,"rightKeys":[55,57,58,59,60]}, {"right":59}, {"right":58}, {"right":57},
+  {"right":55}, {"right":64,"left":48,"rightThumb":62}, {"right":67}, {"right":69}, {"right":65}, {"right":67},
+  {"right":64,"left":48,"rightThumb":59}, {"right":60}, {"right":62}, {"right":59},
+
+  {"right":67,"left":48,"rightKeys":[62,63,65,66,67]}, {"right":66}, {"right":65}, {"right":63,"rightKeys":[62,63,64,66,67]}, {"right":64},
+  {"right":56,"left":53,"rightKeys":[55,56,57,60,62]}, {"right":57}, {"right":60}, {"right":57}, {"right":60}, {"right":62},
+  {"right":67,"left":48,"rightKeys":[62,63,65,66,67]}, {"right":66}, {"right":65}, {"right":63,"rightKeys":[62,63,64,66,67]}, {"right":64},
+  {"right":72,"rightThumb":65}, {"right":72}, {"right":72},
+
+  {"right":67,"left":48,"rightKeys":[62,63,65,66,67]}, {"right":66}, {"right":65}, {"right":63,"rightKeys":[62,63,64,66,67]}, {"right":64},
+  {"right":56,"left":53,"rightKeys":[55,56,57,60,62]}, {"right":57}, {"right":60}, {"right":57}, {"right":60}, {"right":62},
+  {"right":63,"left":48,"rightKeys":[60,62,63,65,67]}, {"right":62},
+  {"right":60,"left":48}
+]

@@ -110,6 +110,23 @@ for (const [title, melody, bass] of [["Petit Papa Noël", 58, 17], ["Happy Birth
   });
 }
 
+test("Mario Bros repeats the same fingering and keeps the bass hand in one position", async () => {
+  const file = new URL("../static/songs/Mario Bros (Easy).json", import.meta.url);
+  const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));
+  const bass = steps.filter(s => s.left.length);
+  assert.equal(steps.length, 74);
+  assert.equal(bass.length, 14);
+  assert.equal(new Set(bass.flatMap(s => s.left)).size, 3);
+  for (const step of bass) {
+    assert.deepEqual(step.leftKeys, bass[0].leftKeys);
+    assert.ok(step.leftKeys[0] < step.rightKeys[0]);
+  }
+  // The repeated four-bar phrase and the short chromatic runs.
+  assert.deepEqual(steps.slice(7, 24), steps.slice(24, 41));
+  assert.deepEqual(steps.slice(41, 46), steps.slice(52, 57));
+  assert.deepEqual(steps.slice(41, 46), steps.slice(60, 65));
+});
+
 test("The Entertainer guides the pickup, the sixth and both hands through the ending", async () => {
   const file = new URL("../static/songs/The Entertainer (Easy).json", import.meta.url);
   const steps = jsonSteps(JSON.parse(await readFile(file, "utf8")));

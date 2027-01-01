@@ -1,6 +1,6 @@
 # lk-trainer
 
-A self-paced piano trainer for the Casio LK-S450. One Go binary serves the UI, fonts and nine starter songs. It works offline on a home LAN. No external Go modules, frontend build or CDN required.
+A self-paced piano trainer for the Casio LK-S450. One Go binary serves the UI, fonts and ten starter songs. It works offline on a home LAN. No external Go modules, frontend build or CDN required.
 
 ![Petit Papa Noël in Wait Mode with both hands, numbered finger guides and French solfège](docs/lk-trainer.png)
 
@@ -70,6 +70,8 @@ For black keys or wider reaches, use `rightKeys` or `leftKeys` with five pitches
 Five starter songs simplify public-domain melodies in C with easy left-hand cues. Sources include Weckerlin’s 1870 [Frère Jacques](https://fr.wikisource.org/wiki/Chansons_et_rondes_enfantines/Fr%C3%A8re_Jacques) and [Au clair de la lune](https://fr.wikisource.org/wiki/Chansons_et_rondes_enfantines/Au_clair_de_la_lune), Widor’s 1883 [Ah ! vous dirai-je, maman](https://imslp.org/wiki/Vieilles_Chansons_et_Danses_pour_les_Petits_Enfants_%28Folk_Songs%2C_French%29) for Twinkle Twinkle Little Star, [Beethoven’s Ninth, Schott, 1826](https://digital.library.sydney.edu.au/nodes/view/15447) for Ode to Joy, and the [Good Night chorus in Carmina Yalensia, 1867](https://upload.wikimedia.org/wikipedia/commons/e/e4/Carmina_Yalensia_-_a_complete_and_accurate_collection_of_Yale_College_songs_-_with_piano_accompaniment_%28IA_carminayalensiac00garr%29.pdf#page=53) for Mary Had a Little Lamb.
 
 **Happy Birthday** uses the Hill sisters’ melody from [“Good Morning and Birthday Song,” No. 16 in The Everyday Song Book (1922)](https://commons.wikimedia.org/wiki/File:The_Everyday_Song_Book_-_1922_-_Good_Morning.png). The trainer transposes it to C major and adds nine optional bass notes. Start with your right thumb on the G (Sol) below middle C.
+
+**Mario Bros (Easy)** uses the opening 18 bars of the piano track in the supplied `mario.mid`. The right hand plays 74 single notes an octave lower. Start with your thumb on middle C (Do) and play E (Mi) with your middle finger. The 14 optional bass cues use just three white keys in one hand position.
 
 **Petit Papa Noël** adapts the first refrain from the supplied `Chanson_De_Noel_Petit_Papa_Noel.mid`. It uses 58 melody notes and 17 optional bass notes, all on white keys.
 
